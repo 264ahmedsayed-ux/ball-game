@@ -1,0 +1,8 @@
+seed 1 obstacles 105 hash d8c7dc42ab49d308685ba41097ffcca4 scenery_seed 3749267844 placed 802
+seed 2 obstacles 121 hash 9264d755faac30b33d80476697256d57 scenery_seed 3145278285 placed 863
+seed 3 obstacles 97 hash 55eb0a8a75c17bf1f444cd84301588da scenery_seed 2055834637 placed 937
+seed 21 obstacles 103 hash ec7fc72aa4e81c0aee98f91098f526a2 scenery_seed 1880439278 placed 845
+seed 22 obstacles 126 hash ef8a55586fc8ea3045bc784c2e1a2f33 scenery_seed 2881694097 placed 817
+seed 100 obstacles 135 hash b068b8403302e0adfbe517104f09b4d1 scenery_seed 4111182719 placed 795
+seed 777 obstacles 123 hash 8c48478b0ede57012d82ed08bb20dc54 scenery_seed 3937725847 placed 803
+seed 12345 obstacles 105 hash ad9179a9cb8d1b3caa3261264e8cadef scenery_seed 2274328498 placed 852

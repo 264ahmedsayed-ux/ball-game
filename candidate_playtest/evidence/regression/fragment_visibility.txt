@@ -1,0 +1,13 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+Vulkan 1.4.325 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4050 Laptop GPU
+
+style: live fragments / readable (>= 6 px AND luminance contrast >= 0.2 vs the same frame without fragments) at four moments after a break 12 m ahead
+brass     | 0.25s: 16 live, 13 readable, median 20.1 px | 0.7s: 16 live, 13 readable, median 18.4 px | 1.4s: 16 live, 12 readable, median 16.7 px | 2.0s: 16 live, 12 readable, median 16.2 px
+frost     | 0.25s: 41 live, 35 readable, median 18.3 px | 0.7s: 41 live, 35 readable, median 17.5 px | 1.4s: 41 live, 35 readable, median 16.3 px | 2.0s: 41 live, 35 readable, median 15.9 px
+resin     | 0.25s: 53 live, 43 readable, median 17.6 px | 0.7s: 53 live, 46 readable, median 17.4 px | 1.4s: 53 live, 46 readable, median 17.1 px | 2.0s: 53 live, 46 readable, median 17.1 px
+obsidian  | 0.25s: 69 live, 50 readable, median 20.9 px | 0.7s: 69 live, 47 readable, median 20.4 px | 1.4s: 67 live, 50 readable, median 20.1 px | 2.0s: 67 live, 52 readable, median 20.0 px
+  ok   brass: >= 12 readable fragments 0.7 s after the break (13)
+  ok   brass: median projected size >= 8 px at 0.7 s (18.4)
+  ok   frost: >= 12 readable fragments 0.7 s after the break (35)
+  ok   frost: median projected size >= 8 px at 0.7 s (17.5)
+FRAGMENT_VISIBILITY PASS

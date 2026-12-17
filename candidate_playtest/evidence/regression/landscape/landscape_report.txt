@@ -1,0 +1,33 @@
+adapter=NVIDIA GeForce RTX 4050 Laptop GPU
+project: viewport=1280x720 orientation=4 stretch=canvas_items/expand
+== 16x9: requested (1280, 720), window (1280, 720), viewport 1280x720 (aspect 1.78), content scale 1.000
+   visible width at 18 m: 33.68 m (vertical fov 55.5 deg)
+   aim (static camera, 26 m): hit 15/15, worst offset 0.00 m (pane half-size 0.95)
+   aim (6..30 m, 7 distances): hit 21/21, worst offset 0.00 m
+   aim (camera moving at 8.7 m/s): hit 4/4, worst offset 0.00 m
+== 20x9: requested (1600, 720), window (1600, 720), viewport 1600x720 (aspect 2.22), content scale 1.000
+   visible width at 18 m: 34.04 m (vertical fov 46.1 deg)
+   aim (static camera, 26 m): hit 15/15, worst offset 0.00 m (pane half-size 0.95)
+   aim (6..30 m, 7 distances): hit 21/21, worst offset 0.00 m
+   aim (camera moving at 9.4 m/s): hit 4/4, worst offset 0.00 m
+== 4x3: requested (960, 720), window (960, 720), viewport 1280x960 (aspect 1.33), content scale 0.750
+   visible width at 18 m: 34.42 m (vertical fov 71.3 deg)
+   aim (static camera, 26 m): hit 15/15, worst offset 0.00 m (pane half-size 0.95)
+   aim (6..30 m, 7 distances): hit 21/21, worst offset 0.00 m
+   aim (camera moving at 10.3 m/s): hit 4/4, worst offset 0.00 m
+== 16x10: requested (1152, 720), window (1152, 720), viewport 1280x800 (aspect 1.60), content scale 0.900
+   visible width at 18 m: 34.85 m (vertical fov 62.3 deg)
+   aim (static camera, 26 m): hit 15/15, worst offset 0.00 m (pane half-size 0.95)
+   aim (6..30 m, 7 distances): hit 21/21, worst offset 0.00 m
+   aim (camera moving at 11.2 m/s): hit 4/4, worst offset 0.00 m
+== 21x9: requested (1680, 720), window (1680, 720), viewport 1680x720 (aspect 2.33), content scale 1.000
+   visible width at 18 m: 35.32 m (vertical fov 45.6 deg)
+   aim (static camera, 26 m): hit 15/15, worst offset 0.00 m (pane half-size 0.95)
+   aim (6..30 m, 7 distances): hit 21/21, worst offset 0.00 m
+   aim (camera moving at 12.1 m/s): hit 4/4, worst offset 0.00 m
+fov-normalised half-width 16x9 = 0.9999
+fov-normalised half-width 20x9 = 1.0000
+fov-normalised half-width 4x3 = 0.9999
+fov-normalised half-width 16x10 = 0.9999
+fov-normalised half-width 21x9 = 1.0000
+== summary: 0 issues ==

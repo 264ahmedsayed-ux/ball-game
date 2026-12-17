@@ -1,0 +1,98 @@
+{
+ "ref1": [
+  "ember_split_walls",
+  "ember_chicane",
+  "ember_resin_door",
+  "hush_frost_arcade",
+  "tide_resin_pair",
+  "vault_obsidian_resin",
+  "reward_bloom_cascade",
+  "mine_slider_weave",
+  "reward_pod_stair",
+  "pendulum_swing"
+ ],
+ "ref2": [
+  "ember_first_panes",
+  "ember_chicane",
+  "reward_flank_ring",
+  "tide_resin_pair",
+  "mine_picket",
+  "hush_spinner_arc",
+  "vault_obsidian_resin",
+  "slider_obsidian_run",
+  "reward_pod_stair",
+  "spire_twin_mines"
+ ],
+ "ref3": [
+  "ember_bloom_glade",
+  "ember_resin_door",
+  "slider_gate_pair",
+  "hush_frost_arcade",
+  "armoured_lane_single",
+  "reward_obsidian_cache",
+  "vault_obsidian_resin",
+  "reward_pod_stair",
+  "spire_pendulum_resin",
+  "reward_bloom_cascade"
+ ],
+ "ref4": [
+  "ember_split_walls",
+  "hush_pod_drift",
+  "ember_chicane",
+  "ember_resin_door",
+  "hush_frost_arcade",
+  "tide_pane_stagger",
+  "late_slider_resin",
+  "reward_pod_stair",
+  "mine_slider_weave",
+  "spire_twin_mines"
+ ],
+ "ref5": [
+  "ember_first_panes",
+  "ember_resin_door",
+  "hush_spinner_arc",
+  "tide_pane_stagger",
+  "vault_obsidian_resin",
+  "reward_bloom_cascade",
+  "mine_picket",
+  "pendulum_swing",
+  "reward_pod_stair",
+  "slider_obsidian_run"
+ ],
+ "ref6": [
+  "ember_bloom_glade",
+  "ember_chicane",
+  "slider_gate_pair",
+  "hush_spinner_arc",
+  "tide_resin_pair",
+  "armoured_lane_single",
+  "reward_flank_ring",
+  "slider_obsidian_run",
+  "spire_twin_mines",
+  "reward_bloom_cascade"
+ ],
+ "ref7": [
+  "ember_split_walls",
+  "ember_chicane",
+  "hush_pod_drift",
+  "slider_gate_pair",
+  "tide_resin_pair",
+  "reward_bloom_cascade",
+  "pendulum_swing",
+  "mine_slider_weave",
+  "reward_pod_stair",
+  "spire_twin_mines"
+ ],
+ "ref8": [
+  "ember_first_panes",
+  "ember_chicane",
+  "hush_pod_drift",
+  "tide_pane_stagger",
+  "tide_resin_pair",
+  "reward_flank_ring",
+  "mine_picket",
+  "slider_obsidian_run",
+  "reward_pod_stair",
+  "spire_twin_mines"
+ ]
+}

@@ -1,0 +1,29 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+Vulkan 1.4.325 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4050 Laptop GPU
+
+-- combo meter pixels (difference against the same frame without the widget)
+ERROR: Can't save PNG at path: 'G:/Ball Game/my-game/candidate_playtest/evidence/regression/phase3_visual_tests/hud_combo_x1.png'.
+   at: (drivers/png/resource_saver_png.cpp:56)
+ERROR: Can't save PNG at path: 'G:/Ball Game/my-game/candidate_playtest/evidence/regression/phase3_visual_tests/hud_combo_x4.png'.
+   at: (drivers/png/resource_saver_png.cpp:56)
+  ok   the combo meter is visible at x1 (842 changed px)
+  ok   x4 draws a fuller meter than x1 (1027 vs 842)
+  ok   the combo meter does not overlap the ammo gauge (3 changed px)
+ERROR: Can't save PNG at path: 'G:/Ball Game/my-game/candidate_playtest/evidence/regression/phase3_visual_tests/hud_combo_x5.png'.
+   at: (drivers/png/resource_saver_png.cpp:56)
+-- popups
+ERROR: Can't save PNG at path: 'G:/Ball Game/my-game/candidate_playtest/evidence/regression/phase3_visual_tests/hud_popups.png'.
+   at: (drivers/png/resource_saver_png.cpp:56)
+  ok   popups are visible at the top right (1656 changed px)
+  ok   three popups alive
+  ok   popups expire
+-- HUD draw calls with everything active
+   total 55, without HUD 45 -> HUD 10 (budget <= 6 for widgets; +3 for the flash label glyphs)
+  ok   worst case HUD (all widgets + banner + flash label glyphs at once) <= 12 draws, the Phase 2 limit (10)
+  ok   widgets only (combo + popup + ammo + track + pause) cost <= 6 draws (0)
+-- end screens
+ERROR: Can't save PNG at path: 'G:/Ball Game/my-game/candidate_playtest/evidence/regression/phase3_visual_tests/end_complete.png'.
+   at: (drivers/png/resource_saver_png.cpp:56)
+  ok   end screen shows stars and accuracy
+phase 3 visual tests: 9 checks passed, 0 failed
+PHASE3_VISUAL PASS

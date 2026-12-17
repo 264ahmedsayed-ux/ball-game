@@ -1,0 +1,7 @@
+.godot/
+*.tmp
+*.apk
+*.aab
+*.keystore
+*.jks
+export_presets.cfg

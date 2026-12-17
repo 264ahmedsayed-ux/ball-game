@@ -1,0 +1,35 @@
+adapter=NVIDIA GeForce RTX 4050 Laptop GPU  method=mobile
+window=(1280, 720) viewport=(1280, 720)
+  screenshot v01_main_menu (frame 3)
+menu: first button is 'PLAY'
+  screenshot v02_gameplay_start (frame 34)
+  screenshot v03_frost_break (frame 72)
+  screenshot v05_resin_break (frame 194)
+  screenshot v06_pod_collect (frame 246)
+  screenshot v11_slider_break (frame 572)
+  screenshot v13_gameplay_mid (frame 663)
+  screenshot v10_bloom_break (frame 674)
+  screenshot v04_obsidian_damaged (frame 870)
+  screenshot v12_obsidian_break (frame 883)
+  screenshot v07_mine_break (frame 1275)
+  screenshot v15_gameplay_late (frame 1484)
+  screenshot v09_spinner_break (frame 1967)
+  screenshot v08_pendulum_break (frame 2040)
+  screenshot v14_level_end (frame 2427)
+== results ==
+level end state: score=500 balls_left=12 frames=2427
+shots sent via real touch events: 214
+hits by category (0 mandatory,1 optional,2 hazard,3 collectible): { 0: 39, 1: 26, 3: 23, 2: 5 }
+hits by archetype: { "frost_pane": 24, "resin_wall": 7, "seed_pod": 23, "slider_gate": 6, "pulse_bloom": 6, "obsidian_slab": 21, "ember_mine": 3, "prism_spinner": 1, "brass_pendulum": 2 }
+destroyed: 78
+max live: obstacles 27  fragments 259 (cap 420)  balls 11
+pooling: 85 distinct obstacles lived in only 40 distinct batch slots (total batch capacity 1488, 11 batches)
+overlay checks: 80 match, 0 mismatch
+fps (desktop RTX 4050, vsync-capped): avg 59.7  1%-low 48.2  min 6.7
+fps excluding screenshot-capture frames: 1%-low 58.9  min 48.0  (2363 frames)
+hitches > 40 ms: 14  [[4, 150, true, ["frost_pane", "frost_pane", "frost_pane", "frost_pane", "frost_pane", "frost_pane", "frost_pane", "frost_pane", "frost_pane", "frost_pane", "resin_wall", "seed_pod", "resin_wall", "seed_pod", "seed_pod", "frost_pane", "frost_pane", "frost_pane", "frost_pane", "frost_pane", "frost_pane", "resin_wall", "seed_pod", "seed_pod", "slider_gate"]], [35, 142, true, []], [73, 142, true, []], [195, 147, true, []], [247, 146, true, []], [573, 143, true, []], [664, 141, true, []], [675, 141, true, []], [871, 141, true, []], [884, 141, true, []], [1276, 141, true, []], [1485, 142, true, []], [1968, 142, true, []], [2041, 141, true, []]]
+first frame each archetype was alive: { "frost_pane": 4, "resin_wall": 4, "seed_pod": 4, "slider_gate": 4, "pulse_bloom": 118, "obsidian_slab": 320, "ember_mine": 793, "prism_spinner": 1576, "brass_pendulum": 1638 }
+draw calls: busiest gameplay frame 64 (flash='+5' banner=-0.0 popups=5 frags=129 obst=6 balls=9 menu=false travelled=424.4 frame=2143 objects=64 hudvis=true)
+draw calls last frame: 91
+spawned 85 obstacles, dropped 0 (batch full)
+== 0 issues ==

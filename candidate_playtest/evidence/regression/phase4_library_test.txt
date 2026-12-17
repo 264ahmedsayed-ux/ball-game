@@ -1,0 +1,12 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+
+-- identity
+-- validate_chunk
+-- design rules
+-- chamber coverage
+-- fingerprint
+-- 1000 deterministic variants per chunk
+-- reference sequences (complete layouts)
+-- isolation
+phase 4 library tests: 8126 checks passed, 0 failed
+PHASE4_LIBRARY PASS

@@ -1,0 +1,14 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+
+-- defs
+-- hit detection
+-- multi-hit damage states
+-- InstanceBatch pooling
+-- ObstacleField batching
+-- ObstacleField queries
+-- spawner fairness and solvability
+   rows=1274  worst whole-level need=48 shots  worst 100 m window=16 shots  min blocker gap=12.0 m
+   min budget/need ratio (start ammo + 50% of rewards) = 2.11
+renderer: headless  (MultiMesh read-back checks SKIPPED: 3)
+unit tests: 310 checks passed, 0 failed
+UNIT_TESTS PASS

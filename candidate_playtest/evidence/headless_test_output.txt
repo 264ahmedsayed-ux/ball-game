@@ -1,0 +1,193 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+
+-- determinism
+playtest: mode=candidate seed=1 layout=a48826c46966 spawn_hash=3b5415280c3b attempt=1
+playtest: mode=candidate seed=1 layout=a48826c46966 spawn_hash=3b5415280c3b attempt=2
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+playtest: mode=candidate seed=21 layout=9bf0ddb4ebe1 spawn_hash=96649191667f attempt=3
+playtest: mode=candidate seed=21 layout=9bf0ddb4ebe1 spawn_hash=96649191667f attempt=4
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+playtest: mode=candidate seed=777 layout=90c0854bf1e3 spawn_hash=dcff5e8357c2 attempt=5
+playtest: mode=candidate seed=777 layout=90c0854bf1e3 spawn_hash=dcff5e8357c2 attempt=6
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+-- Phase 3 spawning stays disabled in the wrapper
+playtest: mode=candidate seed=21 layout=9bf0ddb4ebe1 spawn_hash=96649191667f attempt=7
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+-- normal main.tscn is still Phase 3
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+-- spawn integrity refuses bad runs
+playtest: mode=candidate seed=21 layout=9bf0ddb4ebe1 spawn_hash=96649191667f attempt=8
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: candidate playtest refused:
+  obstacle 'frost_pane' of chunk 'ember_split_walls' (x -3.50, y 0.00, z 40.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'ember_split_walls' (x 0.00, y 0.00, z 40.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'ember_split_walls' (x 0.00, y 2.00, z 40.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'ember_split_walls' (x 3.50, y 0.00, z 40.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'ember_split_walls' (x -1.00, y 0.50, z 54.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'ember_split_walls' (x 3.00, y 0.00, z 54.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'ember_split_walls' (x 5.00, y 0.00, z 54.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'ember_split_walls' (x 0.00, y 0.00, z 61.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'ember_stagger_walls' (x 4.25, y 0.00, z 78.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'ember_stagger_walls' (x -4.75, y 0.00, z 78.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'ember_stagger_walls' (x 3.25, y 0.00, z 92.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'ember_stagger_walls' (x 0.00, y 0.00, z 92.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'ember_stagger_walls' (x -0.25, y 2.00, z 92.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'ember_stagger_walls' (x -3.75, y 0.00, z 92.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'ember_stagger_walls' (x 3.75, y 0.00, z 104.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'ember_stagger_walls' (x -0.50, y 0.00, z 104.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'ember_stagger_walls' (x -4.25, y 0.00, z 104.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'hush_spinner_arc' (x -3.50, y 0.00, z 128.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'hush_spinner_arc' (x 0.00, y 0.00, z 128.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'hush_spinner_arc' (x 0.00, y 2.00, z 128.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'hush_spinner_arc' (x 3.50, y 0.00, z 128.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'tide_pane_stagger' (x -1.20, y 0.80, z 156.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'tide_pane_stagger' (x 2.75, y 0.00, z 156.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'tide_pane_stagger' (x -3.25, y 0.00, z 166.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'tide_pane_stagger' (x 1.20, y -0.80, z 166.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'tide_pane_stagger' (x -1.20, y 0.80, z 176.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'tide_pane_stagger' (x 2.75, y 0.00, z 176.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'tide_pane_stagger' (x -4.75, y 0.00, z 186.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'tide_pane_stagger' (x 1.20, y -0.80, z 186.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'tide_pane_stagger' (x -1.20, y 0.80, z 196.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'tide_pane_stagger' (x 2.75, y 0.00, z 196.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'reward_obsidian_cache' (x -3.50, y 0.00, z 216.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'reward_obsidian_cache' (x 4.50, y 0.00, z 216.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'mine_slider_weave' (x -4.75, y 0.00, z 259.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'mine_slider_weave' (x 2.75, y 0.00, z 259.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'mine_slider_weave' (x -3.25, y 0.00, z 283.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'mine_slider_weave' (x -4.25, y 0.00, z 295.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'mine_slider_weave' (x -1.40, y 0.00, z 295.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'mine_slider_weave' (x 1.40, y 0.00, z 295.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'mine_slider_weave' (x 3.75, y 0.00, z 295.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'hush_spinner_arc' (x -3.25, y 0.00, z 318.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'hush_spinner_arc' (x 0.00, y 0.00, z 318.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'hush_spinner_arc' (x 0.25, y 2.00, z 318.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'hush_spinner_arc' (x 3.75, y 0.00, z 318.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'vault_obsidian_resin' (x -3.75, y 0.00, z 348.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'vault_obsidian_resin' (x 4.25, y 0.00, z 348.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'vault_obsidian_resin' (x 4.25, y 0.00, z 366.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'vault_obsidian_resin' (x -2.75, y 0.00, z 380.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'vault_obsidian_resin' (x 0.00, y 0.00, z 380.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'reward_pod_stair' (x 3.75, y 0.00, z 400.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'reward_pod_stair' (x 0.00, y 0.00, z 400.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'reward_pod_stair' (x -3.25, y 0.00, z 400.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'reward_pod_stair' (x 5.25, y 0.00, z 424.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'reward_pod_stair' (x 0.00, y 0.00, z 424.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'reward_pod_stair' (x -4.75, y 0.00, z 424.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'spire_twin_mines' (x -4.25, y 0.00, z 442.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'spire_twin_mines' (x 4.75, y 0.00, z 442.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'spire_twin_mines' (x 4.25, y 0.00, z 460.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'spire_twin_mines' (x -3.25, y 0.00, z 474.00) was dropped by the game's field (its batch is full)
+  obstacle 'frost_pane' of chunk 'spire_twin_mines' (x 0.00, y 0.00, z 474.00) was dropped by the game's field (its batch is full)
+  111 obstacles were planned but 51 were spawned (60 missing)
+  planned obstacle 0 (frost_pane, chunk ember_split_walls) was spawned differently (pulse_bloom at z -47.00)
+   at: push_error (core/variant/variant_utility.cpp:1092)
+-- logging is read-only and written only at the end
+playtest: mode=candidate seed=21 layout=9bf0ddb4ebe1 spawn_hash=96649191667f attempt=10
+playtest: mode=candidate seed=21 layout=9bf0ddb4ebe1 spawn_hash=96649191667f attempt=11
+   logger cost: 38.1 us per frame (wrapper._process, desktop headless)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+playtest: mode=candidate seed=22 layout=fa2b6b30761f spawn_hash=1c0ef09b6a57 attempt=12
+ERROR: Resumed function '_bake_info()' after await, but class instance is gone. At script: res://scripts/ui/menu_layer.gd:195
+   at: (modules/gdscript/gdscript_function.cpp:204)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+-- Phase 3 baseline scene
+playtest: mode=phase3 seed=21 layout=n/a spawn_hash=n/a attempt=13
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+playtest: mode=phase3 seed=21 layout=n/a spawn_hash=n/a attempt=14
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+-- production files
+candidate playtest headless tests: 73 checks passed, 0 failed
+CANDIDATE_PLAYTEST_HEADLESS PASS

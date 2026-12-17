@@ -1,0 +1,5 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+
+-- ember v2 candidate
+phase 4 planner v2 tests: 108 checks passed, 0 failed
+PHASE4_PLANNER_V2 PASS

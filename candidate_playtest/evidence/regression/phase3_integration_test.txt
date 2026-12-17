@@ -1,0 +1,44 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+run A: { "snap": "800|3|5|84|44|36|0|6|0", "fired_calls": 84, "fired": 84, "resolved_before": 80, "in_flight": 4, "points": 800, "score": 259, "steps": 3, "acc": 550, "skill": 6 }
+run B: { "snap": "800|3|5|84|44|36|0|6|0", "fired_calls": 84, "fired": 84, "resolved_before": 80, "in_flight": 4, "points": 800, "score": 259, "steps": 3, "acc": 550, "skill": 6 }
+  ok   the scripted run fired sparks (84)
+  ok   every spark that was fired is counted exactly once (84 / 84)
+  ok   resolved + in flight == fired (80 + 4 vs 84)
+  ok   points were scored (800)
+  ok   skill refunds within the cap
+  ok   same seed + same taps -> identical strategy result (800|3|5|84|44|36|0|6|0)
+  ok   blast destroyed the nearby frost pane and resin wall
+  ok   the seed pod next to the mine survived
+  ok   the obsidian slab survived the blast
+  ok   the optional spinner survived
+  ok   an obstacle outside 4 m survived
+  ok   one detonation, two victims (1/2)
+  ok   mine + victims = 1 combo step
+  ok   points: mine 20 + frost 5 + resin 7 (got 32)
+  ok   reporting the same mine twice awards nothing
+  ok   a mine destroyed 6 m ahead does not detonate
+  ok   a hit on an already removed obstacle is ignored
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+PHASE3_INTEGRATION PASS
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2284)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:604)

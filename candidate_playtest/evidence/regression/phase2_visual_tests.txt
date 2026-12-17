@@ -1,0 +1,37 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+Vulkan 1.4.325 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4050 Laptop GPU
+
+-- obsidian: visible when undamaged, natural fractures that grow from the impact points
+ERROR: Can't save PNG at path: 'G:/Ball Game/my-game/candidate_playtest/evidence/regression/phase2_visual_tests/p2_obs_0.png'.
+   at: (drivers/png/resource_saver_png.cpp:56)
+   slab luma 0.192  background luma 0.223  colour distance 0.091
+  ok   undamaged obsidian is distinguishable from the scenery behind it
+ERROR: Can't save PNG at path: 'G:/Ball Game/my-game/candidate_playtest/evidence/regression/phase2_visual_tests/p2_obs_1.png'.
+   at: (drivers/png/resource_saver_png.cpp:56)
+ERROR: Can't save PNG at path: 'G:/Ball Game/my-game/candidate_playtest/evidence/regression/phase2_visual_tests/p2_obs_2.png'.
+   at: (drivers/png/resource_saver_png.cpp:56)
+   crack pixels: undamaged 840, 1 hit 1415, 2 hits 3009
+  ok   the first hit opens visible fractures
+  ok   a second hit makes the fracture network larger (1415 -> 3009)
+  ok   the new fractures appear on the impact side (upper right; centroid (708, 317) vs slab centre (638, 360))
+ERROR: Can't save PNG at path: 'G:/Ball Game/my-game/candidate_playtest/evidence/regression/phase2_visual_tests/p2_obs_pair.png'.
+   at: (drivers/png/resource_saver_png.cpp:56)
+  ok   fracture patterns differ with the impact point ((0.208744, -0.113363) vs (0.146687, -0.032364))
+-- warning strip: does not blind the player near the camera
+ERROR: Can't save PNG at path: 'G:/Ball Game/my-game/candidate_playtest/evidence/regression/phase2_visual_tests/p2_warn_before.png'.
+   at: (drivers/png/resource_saver_png.cpp:56)
+ERROR: Can't save PNG at path: 'G:/Ball Game/my-game/candidate_playtest/evidence/regression/phase2_visual_tests/p2_warn_after.png'.
+   at: (drivers/png/resource_saver_png.cpp:56)
+   floor luma at 4 m: without strip 0.000, with strip 0.000 (delta 0.000), strip spawned=true
+  ok   hazard spawned with a floor warning strip
+  ok   strip adds < 0.06 luminance at 4 m
+ERROR: Can't save PNG at path: 'G:/Ball Game/my-game/candidate_playtest/evidence/regression/phase2_visual_tests/p2_warn_far.png'.
+   at: (drivers/png/resource_saver_png.cpp:56)
+   floor luma at 22 m: without 0.031, with 0.049 (delta 0.018)
+  ok   the strip is still visible at 22 m
+-- HUD draw calls
+   total draws 52, without HUD 48 -> HUD 4 (Phase 1: 137 incl. a 64-draw debug label)
+  ok   HUD costs <= 12 draw calls (was 137)
+  ok   debug overlay is off by default
+phase 2 visual tests: 10 checks passed, 0 failed
+PHASE2_VISUAL PASS

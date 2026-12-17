@@ -1,0 +1,6 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: (core/io/json.cpp:576)
+phase 4 chunk format tests: 497 checks passed, 0 failed
+PHASE4_CHUNK_FORMAT PASS

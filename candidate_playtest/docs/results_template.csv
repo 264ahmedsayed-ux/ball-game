@@ -1,0 +1,1 @@
+date,mode(candidate/phase3),seed,attempt,completed(yes/no),ended_at_m,sparks_left,hits,shots,accuracy_percent,crashes,missed_shots,unfair_obstacles(chamber/distance),unclear_obstacles,pressure_ember_1to5,pressure_tide_1to5,pressure_spindle_1to5,pressure_spire_1to5,optional_rewards_reachable(yes/some/no),difficulty_1to5,enjoyment_1to5,repetitive_or_odd,notes

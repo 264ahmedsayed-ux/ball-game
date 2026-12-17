@@ -1,0 +1,225 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+
+# Hollow Spire pacing change - verification
+
+## Exact obstacles added per seed (id, x, y, z in metres; chamber 4 = 375-500 m)
+
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+**seed 1** (103 -> 105 obstacles, +2)
+  - seed_pod  x -0.25  y -1.26  z -477.87  (collectible)
+  - brass_pendulum  x 0.00  y 2.90  z -483.92  (hazard)
+  last row at 483.9 m (finish 500 m)
+
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+**seed 2** (118 -> 121 obstacles, +3)
+  - seed_pod  x -4.88  y -1.97  z -472.16  (collectible)
+  - obsidian_slab  x 0.00  y 0.00  z -479.93  (mandatory)
+  - frost_pane  x 5.02  y -0.45  z -479.93  (optional)
+  last row at 479.9 m (finish 500 m)
+
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+**seed 3** (91 -> 97 obstacles, +6)
+  - seed_pod  x -4.37  y -2.02  z -468.24  (collectible)
+  - frost_pane  x -4.91  y -0.81  z -475.93  (optional)
+  - obsidian_slab  x 0.00  y 0.00  z -475.93  (mandatory)
+  - seed_pod  x 5.46  y -0.93  z -481.87  (collectible)
+  - resin_wall  x 0.00  y 0.00  z -488.11  (mandatory)
+  - seed_pod  x 1.14  y -0.22  z -491.61  (collectible)
+  last row at 491.6 m (finish 500 m)
+
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+**seed 21** (100 -> 103 obstacles, +3)
+  - seed_pod  x 3.52  y 1.70  z -471.33  (collectible)
+  - frost_pane  x 0.00  y 0.00  z -476.37  (mandatory)
+  - prism_spinner  x 4.17  y 0.38  z -476.37  (optional)
+  last row at 476.4 m (finish 500 m)
+
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+**seed 22** (125 -> 126 obstacles, +1)
+  - brass_pendulum  x 0.00  y 2.90  z -487.57  (hazard)
+  last row at 487.6 m (finish 500 m)
+
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+**seed 100** (133 -> 135 obstacles, +2)
+  - seed_pod  x -1.98  y -1.54  z -472.48  (collectible)
+  - slider_gate  x 0.00  y 0.00  z -480.04  (mandatory)
+  last row at 480.0 m (finish 500 m)
+
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+**seed 777** (119 -> 123 obstacles, +4)
+  - seed_pod  x 5.35  y 1.21  z -481.94  (collectible)
+  - prism_spinner  x -3.98  y 0.32  z -488.81  (optional)
+  - frost_pane  x 0.00  y 0.00  z -488.81  (mandatory)
+  - pulse_bloom  x 3.41  y -1.08  z -492.49  (optional)
+  last row at 492.5 m (finish 500 m)
+
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+**seed 12345** (101 -> 105 obstacles, +4)
+  - seed_pod  x -0.51  y 0.17  z -481.12  (collectible)
+  - pulse_bloom  x -3.08  y 1.10  z -485.45  (optional)
+  - pulse_bloom  x -5.06  y -0.70  z -485.51  (optional)
+  - frost_pane  x 0.00  y 0.00  z -486.66  (mandatory)
+  last row at 486.7 m (finish 500 m)
+
+
+## Checks
+
+- ok: every Phase 2.2 obstacle exists at the identical position (all 8 seeds)
+- ok: generation twice gives identical layouts (all 8 seeds)
+- ok: added obstacles overlap nothing (0 overlaps)
+- time window per required shot (row gap / speed / shots needed, s): added rows min 0.26, existing rows min 0.28
+- ok: added rows give the player at least ~the same reaction time per shot as existing rows
+- mandatory/hazard targets with something nearer on the sight line: added 4 of 9, existing 100 of 235
+- ok: added targets are not significantly more occluded than existing ones (44% vs 43% +- 2 sigma 33%; every nearer object is itself shootable, many are pods)
+
+## Chamber parity on the 8-seed average (approved target +-15%)
+
+| Chamber | Obstacles | Mandatory+hazard | Base points |
+|---|---|---|---|
+| 1 Ember Hall | 29.5 | 6.6 | 337.5 |
+| 2 Tide Gallery | 29.3 | 7.9 | 359.4 |
+| 3 Spindle Vault | 28.9 | 8.5 | 376.3 |
+| 4 Hollow Spire | 26.8 | 7.5 | 336.9 |
+- ok: obstacles: every chamber within +-15% of the mean (worst 6.4%)
+- ok: obstacles: smallest chamber >= 85% of the largest (0.91)
+- ok: mandatory+hazard: every chamber within +-15% of the mean (worst 13.1%)
+- info: mandatory+hazard: smallest chamber is 0.78 of the largest (strict range reading; the approved +-15%-of-mean target is met above)
+- ok: base points: every chamber within +-15% of the mean (worst 6.7%)
+- ok: base points: smallest chamber >= 85% of the largest (0.90)
+PACING_VERIFY PASS

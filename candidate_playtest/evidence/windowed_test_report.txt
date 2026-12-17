@@ -1,0 +1,35 @@
+renderer: NVIDIA GeForce RTX 4050 Laptop GPU  window (1280, 720)
+ok   picker shows a seed field and a start button
+ok   every picker control is fully on screen (18 controls, outside: [])
+ok   candidate run builds, integrity ok (planned 111, spawned 111, dropped 0)
+ok   run starts immediately with 30 sparks, state PLAYING
+ok   Phase 3 row spawning is off
+ok   banner pixels (magenta) visible during gameplay
+ok   real input events fired shots (16 fired, 12 hit)
+ok   banner text: CANDIDATE TEST - NOT THE PHASE 3 GAME | Ember Library V2 (25 chunks), generator v2 (chunk planner) | seed 21 | layout 9bf0ddb4ebe1  //  chamber EMBER 
+ok   Escape pauses the real game (state 2)
+ok   banner still visible on the pause menu
+ok   the pause menu has a Restart button
+ok   Restart reloaded the candidate scene with the same seed
+ok   restart gives the identical spawned obstacle list and layout hash
+ok   restart: PLAYING again, 30 sparks, back at the start
+ok   attempt counter advanced (2)
+ok   the first attempt was logged as abandoned (1)
+ok   chamber EMBER at 60 m: banner shows the chamber and is visible
+ok   chamber TIDE at 190 m: banner shows the chamber and is visible
+ok   chamber SPINDLE at 310 m: banner shows the chamber and is visible
+ok   chamber SPIRE at 430 m: banner shows the chamber and is visible
+ok   the run passed through all four chambers (4 screenshots)
+ok   the run reached its end (state 3, 500 m)
+ok   banner visible on the end screen
+ok   coverage run outcome: win (harness sparks)
+ok   the finished run was logged with the layout hash and 4 chamber records (win)
+coverage run log: {"crashes":0,"distance_m":500,"hits":73,"outcome":"win","shots":82,"sparks_left":128}
+ok   third build of seed 21 has the same spawn hash
+ok   honest automated run ended by itself (500 m, 129 sparks left)
+honest automated run log: {"crashes":0,"distance_m":500,"hits":73,"misses":8,"outcome":"win","shots":81,"sparks_left":129}
+ok   honest run log has crash events and chamber records (0 crashes)
+ok   baseline: green banner and production Phase 3 generator
+ok   baseline: Phase 3 rows are being spawned (19 obstacles)
+ok   a forced dropped obstacle refuses the run (obstacle 'frost_pane' of chunk 'ember_split_walls' (x -3.50, y 0.00, z 40.00) was dropped )
+31 checks passed, 0 failed

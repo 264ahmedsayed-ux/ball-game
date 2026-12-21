@@ -46,6 +46,19 @@ func _ready() -> void:
 	snd_combo_reset = _load_sound("res://sounds/combo_reset.ogg")
 	for i in 12:
 		snd_streak.append(_load_sound("res://sounds/streak%d.ogg" % i))
+	_attach_impact_sound.call_deferred()
+
+
+## Experiment (Step 6.3): the impact sound listens to the projectiles, which main.gd creates after
+## this node, hence the deferred call. Off by default; see scripts/audio/impact_sound.gd.
+func _attach_impact_sound() -> void:
+	var host := get_parent()
+	var projectiles = host.get("projectiles") if host != null else null
+	if projectiles is Projectiles and not has_node("ImpactSound"):
+		var n := preload("res://scripts/audio/impact_sound.gd").new()
+		n.name = "ImpactSound"
+		add_child(n)
+		n.setup(snd_impact, projectiles)
 
 
 ## Loads res://sounds/<name>.ogg, or <name>.wav if there is no .ogg.

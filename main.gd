@@ -31,6 +31,7 @@ var speed := Config.BASE_SPEED
 var balls_left := Config.START_BALLS
 var score := 0
 var strategy := StrategyState.new()   # Phase 3: combo / accuracy / recovery / material rules (pure logic)
+var shield := ShieldModel.new()       # absorbs one crash; granted when the combo reaches SHIELD_COMBO_MULT
 var _debug_timer := 0.0
 
 var cam: Camera3D
@@ -178,6 +179,12 @@ func _setup_environment() -> void:
 # ---------------------------------------------------------------- input
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Debug builds only: press H to grant the shield (for testing without chasing a x3 combo).
+	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo \
+			and event.keycode == KEY_H and state == State.PLAYING:
+		shield.activate()
+		hud.popup("SHIELD UP", Hud.TEAL)
+		return
 	if event.is_action_pressed("ui_cancel"):
 		if state == State.PLAYING:
 			pause_game()
@@ -231,7 +238,12 @@ func _process(delta: float) -> void:
 	score = int(-cam.position.z)
 
 	strategy.tick(travelled)
+	var had_shield := shield.hits_left > 0
+	shield.tick(delta)
+	if had_shield and shield.hits_left == 0:
+		hud.popup("SHIELD EXPIRED", Hud.CREAM)
 	hud.set_combo(strategy.combo.steps, strategy.points)
+	hud.set_shield(shield.hits_left, shield.time_left)
 	_check_camera_hits(prev_z)
 	projectiles.step(delta, cam)
 	world.update(cam.position.z, delta, t_total)
@@ -264,6 +276,14 @@ func _update_camera_feel(delta: float) -> void:
 ## Flying into an obstacle costs ammo and speed and smashes it.
 func _check_camera_hits(prev_z: float) -> void:
 	for o in field.camera_hits(prev_z, cam.position):
+		if shield.absorb_hit():
+			# Shield soaks the crash: no ammo loss, no slowdown, no combo reset; the pane still shatters.
+			hud.popup("SHIELD!", Hud.TEAL)
+			sfx.play(sfx.snd_chip, -2.0)
+			trauma = minf(1.0, trauma + 0.3)
+			fragments.shatter(o, Vector3(0, 0, -speed), Vector3(cam.position.x, cam.position.y, o.z))
+			field.remove(o)
+			continue
 		var penalty := o.def.penalty
 		balls_left = maxi(0, balls_left - penalty)
 		hud.flash("-%d" % penalty)
@@ -318,6 +338,9 @@ func _score_destroyed(o: Obstacle, sid: int) -> void:
 	if r.points > 0:
 		hud.popup("+%d X%d" % [r.points, r.mult] if r.mult > 1 else "+%d" % r.points,
 			Hud.CREAM if r.mult < 3 else Hud.AMBER)
+	if strategy.combo.multiplier() >= Config.SHIELD_COMBO_MULT and shield.hits_left == 0:
+		shield.activate()
+		hud.popup("SHIELD UP", Hud.TEAL)
 	if r.sparks > 0:
 		balls_left += r.sparks
 		hud.popup("+%d SPARKS" % r.sparks, Hud.TEAL)

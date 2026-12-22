@@ -27,3 +27,8 @@ const SPARK_GRAVITY := 3.0     # an Ember Spark is an energy ball: it sags far l
 const SPARK_DRAG := 0.12       # air drag, 1/s (exact exponential model, frame-rate independent)
 const CRASH_SLOW := 0.3        # speed multiplier right after smashing into a pane
 const ENV_CLOUDS := true        # far-below cloud sea (cheap: one transparent quad)
+
+# Shield (granted at combo x3, absorbs one crash)
+const SHIELD_DURATION := 10.0
+const SHIELD_HITS := 1
+const SHIELD_COMBO_MULT := 3   # combo multiplier that grants a shield

@@ -27,6 +27,8 @@ var debug_text := ""
 var tap_fx: TapFx
 var banner: Banner
 var combo: ComboMeter
+var shield: ShieldIndicator
+var shield_tint: ColorRect   # full-screen teal filter while the shield is up
 var feed: PopupFeed
 var msg_timer := 0.0
 
@@ -41,6 +43,13 @@ func _ready() -> void:
 	tap_fx.set_anchors_preset(Control.PRESET_FULL_RECT)
 	tap_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(tap_fx)
+
+	shield_tint = ColorRect.new()
+	shield_tint.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shield_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shield_tint.color = Color(TEAL.r, TEAL.g, TEAL.b, 0.0)
+	shield_tint.visible = false
+	root.add_child(shield_tint)
 
 	ammo = AmmoGauge.new()
 	ammo.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -57,6 +66,10 @@ func _ready() -> void:
 	combo = ComboMeter.new()
 	combo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(combo)
+
+	shield = ShieldIndicator.new()
+	shield.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(shield)
 
 	feed = PopupFeed.new()
 	feed.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -127,6 +140,7 @@ func _layout() -> void:
 	_place(pause_btn, 1.0, 0.0, Vector2(84, 84), Vector2(-(EDGE + ins.z), EDGE + ins.y))
 	_place(track, 0.5, 0.0, Vector2(460, 64), Vector2(0, EDGE + ins.y))
 	_place(combo, 0.0, 0.0, Vector2(250, 78), Vector2(EDGE + ins.x, EDGE * 0.5 + 150.0 + ins.y))
+	_place(shield, 0.0, 0.0, Vector2(250, 56), Vector2(EDGE + ins.x, EDGE * 0.5 + 238.0 + ins.y))
 	_place(feed, 1.0, 0.0, Vector2(300, 220), Vector2(-(EDGE + ins.z), 120.0 + ins.y))
 	_place(banner, 0.5, 0.0, Vector2(900, 90), Vector2(0, 110 + ins.y))
 	_place(flash_label, 0.5, 0.0, Vector2(700, 80), Vector2(0, 120 + ins.y))
@@ -152,6 +166,20 @@ func announce(text: String) -> void:
 ## Strategy layer read-out: multiplier, progress to the next tier, points.
 func set_combo(steps: int, points: int) -> void:
 	combo.set_values(steps, points)
+
+
+## Shield read-out: a ring that drains with the remaining time. Hidden while there is no shield.
+func set_shield(hits_left: int, time_left: float) -> void:
+	shield.set_state(hits_left, time_left)
+	var on := hits_left > 0
+	shield_tint.visible = on
+	if on:
+		# soft teal wash; pulses faster and fades in when the shield is about to run out
+		var f := clampf(time_left / Config.SHIELD_DURATION, 0.0, 1.0)
+		var a := 0.09
+		if f < 0.3:
+			a = 0.04 + 0.05 * (0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.012))
+		shield_tint.color.a = a
 
 
 ## Floating score popup ("+30 X3"); several can be alive, all drawn in one mesh.
@@ -412,6 +440,48 @@ class ComboMeter extends Control:
 		_geo.rect(Rect2(x0, y, w, 7.0), Color(1, 1, 1, 0.16))
 		_geo.rect(Rect2(x0, y, w * clampf(frac, 0.0, 1.0), 7.0), col)
 		_geo.build(_mesh)
+
+
+## Shield indicator: teal ring that drains as the shield's time runs out, blinks when nearly gone.
+class ShieldIndicator extends Control:
+	var active := false
+	var frac := 0.0
+	var _t := 0.0
+	var _geo := UiGeo.new()
+	var _mesh := ArrayMesh.new()
+	var rebuilds := 0
+
+	func set_state(hits_left: int, time_left: float) -> void:
+		var on := hits_left > 0
+		var f := clampf(time_left / Config.SHIELD_DURATION, 0.0, 1.0) if on else 0.0
+		if on != active or absf(f - frac) > 0.004:
+			active = on
+			frac = f
+			queue_redraw()
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if active and frac < 0.3:
+			queue_redraw()   # low-time blink
+
+	func _draw() -> void:
+		if not active:
+			return
+		rebuilds += 1
+		var alpha := 1.0
+		if frac < 0.3:
+			alpha = 0.55 + 0.45 * sin(_t * 12.0)
+		var col := Hud.TEAL
+		col.a = alpha
+		var ol := Color(0.03, 0.02, 0.1, 0.95)
+		var c := Vector2(30.0, 28.0)
+		_geo.clear()
+		_geo.arc(c, 20.0, -PI * 0.5, PI * 1.5, 7.0, Color(1, 1, 1, 0.14), 40, 1.5, false)
+		_geo.arc(c, 20.0, -PI * 0.5, -PI * 0.5 + TAU * frac, 7.0, col, 40, 1.5, false)
+		_geo.disc(c, 8.0, Color(col.r, col.g, col.b, 0.35 * alpha))
+		_geo.outlined_text("SHIELD", Vector2(66.0, 12.0), 26.0, 3.4, col, ol, 1.6, 0)
+		_geo.build(_mesh)
+		draw_mesh(_mesh, null)
 
 
 ## Short-lived score popups, newest at the top, floating up and fading. One mesh for all of them.

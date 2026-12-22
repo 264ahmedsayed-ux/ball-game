@@ -29,6 +29,8 @@ func _check(c: bool, msg: String) -> void:
 func _level(seed_: int, profile: StringName) -> Array:
 	Pacing.active = profile
 	var main: Node = load("res://main.tscn").instantiate()
+	main.endless = false   # these tests use the original single 500 m level
+	main.obstacles_harmless = false
 	main.autostart = false
 	main.fixed_seed = seed_
 	root.add_child(main)

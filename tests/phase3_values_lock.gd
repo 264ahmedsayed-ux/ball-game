@@ -16,12 +16,13 @@ func check(c: bool, msg: String) -> void:
 
 func _initialize() -> void:
 	# ammo economy (Variant D, approved at Checkpoint 3)
-	check(Config.START_BALLS == 30, "30 starting sparks")
+	check(Config.START_BALLS == 10, "10 starting sparks")
 	check(Config.CRYSTAL_BONUS == 5, "seed pod +5")
-	var pen := {&"frost_pane": 8, &"slider_gate": 8, &"resin_wall": 8, &"obsidian_slab": 9, &"ember_mine": 11, &"brass_pendulum": 8}
+	var pen := {&"frost_pane": 5, &"slider_gate": 5, &"resin_wall": 5, &"obsidian_slab": 9, &"ember_mine": 11, &"brass_pendulum": 8}
 	for id in pen:
-		check(ObstacleDefs.get_def(id).penalty == pen[id], "%s crash penalty %d (= original x0.75, rounded)" % [id, pen[id]])
-	var orig := {&"frost_pane": 10, &"slider_gate": 10, &"resin_wall": 10, &"obsidian_slab": 12, &"ember_mine": 15, &"brass_pendulum": 10}
+		check(ObstacleDefs.get_def(id).penalty == pen[id], "%s crash penalty %d" % [id, pen[id]])
+	check(Config.HIT_PENALTY == 5, "a standard crash costs 5 sparks (was 8)")
+	var orig := {&"obsidian_slab": 12, &"ember_mine": 15, &"brass_pendulum": 10}   # the standard panes now use HIT_PENALTY 5
 	for id in orig:
 		check(ObstacleDefs.get_def(id).penalty == int(roundf(orig[id] * 0.75)), "%s penalty is exactly round(original x 0.75)" % id)
 	check(ObstacleDefs.get_def(&"prism_spinner").reward_ammo == 3, "spinner +3")

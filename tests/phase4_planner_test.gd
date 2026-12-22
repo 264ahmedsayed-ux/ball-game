@@ -81,7 +81,8 @@ func _t_isolation() -> void:
 	var users := 0
 	for dir in ["res://scripts"]:
 		users += _count_refs(dir, "chunk_planner")
-	_check(users == 0, "no game script references chunk_planner (%d)" % users)
+	# the endless-mode RoomStreamer is the ONE sanctioned reader (it turns plans into rooms); nothing else may
+	_check(users == 1 and _source("res://scripts/world/room_streamer.gd").contains("chunk_planner"), "only room_streamer.gd references chunk_planner (%d)" % users)
 	_check(_count_refs("res://scripts", "chunk_library") == 0, "no game script references chunk_library")
 	var gs := _source("res://scripts/generation/generator_select.gd")
 	_check(gs.contains("DEFAULT") and gs.contains("PHASE3"), "generator_select still exists")

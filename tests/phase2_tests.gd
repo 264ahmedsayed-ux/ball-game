@@ -561,17 +561,17 @@ func _test_sound_lab() -> void:
 	root.add_child(menu)
 	if menu.root == null:
 		menu._ready()
-	menu.show_menu(&"sounds")
+	menu.show_menu(&"settings")
 	var texts: Array[String] = []
 	for b in menu.buttons_box.get_children():
 		texts.append((b as Button).text)
-	for want in ["SPARK LAUNCH", "EMBER IMPACT", "RESIN BREAKS", "FROST BREAKS", "OBSIDIAN BREAKS", "BRASS BREAKS", "BACK"]:
-		check(texts.has(want), "sound lab has '%s'" % want)
+	for want in ["SOUND: ON", "GRAPHICS: HIGH", "BACK"]:
+		check(texts.has(want), "settings has '%s'" % want)
 	menu.show_menu(&"main")
 	var main_texts: Array[String] = []
 	for b in menu.buttons_box.get_children():
 		main_texts.append((b as Button).text)
-	check(main_texts.has("SOUND LAB"), "main menu links to the sound lab")
+	check(main_texts.has("SETTINGS") and not main_texts.has("SOUND LAB"), "main menu links to settings (the sound lab is gone)")
 	var sfx := Sfx.new()
 	root.add_child(sfx)
 	if sfx.snd_throw == null:

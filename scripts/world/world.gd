@@ -21,6 +21,9 @@ var veils: MeshInstance3D
 var next_obstacle_z := -30.0
 var next_ring_z := 0.0
 var finish_spawned := false
+var endless := false   # set by main.gd: rows and rings stream forever, there is no finish gate
+var use_rooms := false # set by main.gd (endless only): hand-built rooms per level instead of random rows
+var rooms: RoomStreamer
 var finish_gate: Node3D
 
 static var _unit_box: BoxMesh
@@ -41,6 +44,10 @@ func setup(a: GameAssets, r: RandomNumberGenerator, version := GeneratorSelect.D
 	add_child(env_art)
 	env_art.setup(a, r)
 	spawner = ObstacleSpawner.new(field, r)
+	spawner.powerups = endless
+	if use_rooms:
+		rooms = RoomStreamer.new()
+		rooms.setup(field, r.randi())
 
 
 ## Boxes share one unit mesh and are sized with node scale (walls, finish gate).
@@ -102,19 +109,30 @@ static func _build_veil_mesh(L: float, W: float, H: float) -> ArrayMesh:
 	return st.commit()
 
 
+func _exit_tree() -> void:
+	if rooms != null:
+		rooms.shutdown()
+
+
 func update(cam_z: float, delta: float, t_total: float) -> void:
 	walls.position.z = cam_z - 60.0
 	env_art.update(cam_z, delta)
 
-	var last_obstacle_z := -(Config.LEVEL_LENGTH - Pacing.last_margin())
+	var last_obstacle_z := -INF if endless else -(Config.LEVEL_LENGTH - Pacing.last_margin())
 	if generator_version == GeneratorSelect.PHASE3:   # no other generator exists yet: no obstacle rows
+		if rooms != null:
+			rooms.update(cam_z)
 		while next_obstacle_z > cam_z - Config.VIEW_DIST and next_obstacle_z > last_obstacle_z:
-			spawner.spawn_row(next_obstacle_z)
-			next_obstacle_z -= Pacing.gap(rng.randf_range(12.0, 18.0), next_obstacle_z)
-	while next_ring_z > cam_z - Config.VIEW_DIST and next_ring_z >= -Config.LEVEL_LENGTH:
+			if rooms == null or not rooms.covers(next_obstacle_z):   # a level without a room plan keeps the random rows
+				spawner.spawn_row(next_obstacle_z)
+			var gap := Pacing.gap(rng.randf_range(12.0, 18.0), next_obstacle_z)
+			if endless:
+				gap *= LevelModel.gap_scale(LevelModel.level_of(-next_obstacle_z))   # denser every level
+			next_obstacle_z -= gap
+	while next_ring_z > cam_z - Config.VIEW_DIST and (endless or next_ring_z >= -Config.LEVEL_LENGTH):
 		rings.spawn(next_ring_z)
 		next_ring_z -= Config.RING_STEP
-	if not finish_spawned and cam_z - Config.VIEW_DIST < -Config.LEVEL_LENGTH:
+	if not endless and not finish_spawned and cam_z - Config.VIEW_DIST < -Config.LEVEL_LENGTH:
 		finish_spawned = true
 		_spawn_finish(-Config.LEVEL_LENGTH)
 

@@ -8,6 +8,8 @@ var failed := 0
 
 func _record(seed_: int, shoot: bool, frames: int) -> Dictionary:
 	var main: Node = load("res://main.tscn").instantiate()
+	main.endless = false   # these tests use the original single 500 m level
+	main.obstacles_harmless = false
 	main.autostart = true
 	main.fixed_seed = seed_
 	root.add_child(main)

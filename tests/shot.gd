@@ -128,9 +128,9 @@ func _sc_soundlab() -> void:
 	main.menus.show_menu(&"main")
 	await _frames(5)
 	await _cap("menu_main")
-	main.menus.show_menu(&"sounds")
+	main.menus.show_menu(&"settings")
 	await _frames(5)
-	await _cap("sound_lab")
+	await _cap("settings")
 	main.menus.hide_menu()
 
 

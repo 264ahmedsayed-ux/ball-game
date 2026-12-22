@@ -15,6 +15,8 @@ func check(cond: bool, msg: String) -> void:
 
 func _initialize() -> void:
 	var main: Node = load("res://main.tscn").instantiate()
+	main.endless = false   # these tests use the original single 500 m level
+	main.obstacles_harmless = false
 	main.autostart = true
 	main.fixed_seed = 12345
 	root.add_child(main)

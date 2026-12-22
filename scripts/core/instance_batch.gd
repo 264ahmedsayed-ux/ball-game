@@ -30,7 +30,7 @@ func setup(mesh: Mesh, mat: Material, cap: int, colors := false, custom := false
 	material_override = mat
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Instances live in world space all along the level: never frustum-cull the batch itself.
-	custom_aabb = AABB(Vector3(-60, -60, -1500), Vector3(120, 120, 1600))
+	custom_aabb = Config.WORLD_CULL_AABB
 	_slot_of.resize(cap)
 	_slot_of.fill(-1)
 	_handle_of.resize(cap)

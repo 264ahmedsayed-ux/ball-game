@@ -42,10 +42,16 @@ const ROLE := {
 	&"frost_pane": &"frost", &"slider_gate": &"frost", &"resin_wall": &"resin", &"obsidian_slab": &"obsidian",
 	&"brass_pendulum": &"brass", &"ember_mine": &"mine", &"prism_spinner": &"optional",
 	&"pulse_bloom": &"optional", &"seed_pod": &"pod",
+	# endless-mode extras reuse the material rules of the family they belong to
+	&"windmill": &"brass", &"drift_mine": &"mine", &"shutter_gate": &"frost", &"pulse_core": &"obsidian",
+	&"heavy_pendulum": &"brass",
+	&"rush_crystal": &"pod", &"slow_crystal": &"pod",
 }
 const BASE_POINTS := {
 	&"frost_pane": 10, &"slider_gate": 10, &"resin_wall": 15, &"obsidian_slab": 30, &"brass_pendulum": 25,
 	&"ember_mine": 20, &"prism_spinner": 20, &"pulse_bloom": 15, &"seed_pod": 10,
+	&"windmill": 30, &"drift_mine": 30, &"shutter_gate": 20, &"pulse_core": 40, &"heavy_pendulum": 35,
+	&"rush_crystal": 10, &"slow_crystal": 10,
 }
 
 

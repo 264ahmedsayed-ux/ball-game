@@ -18,10 +18,25 @@ static func get_def(id: StringName) -> ObstacleDef:
 	return _defs[id]
 
 
+## The original set (the campaign, the chunk library and the tests are built on exactly these).
 static func all() -> Array:
 	if _defs.is_empty():
 		_build()
-	return _defs.values()
+	return _defs.values().filter(func(d): return not d.extra and d.powerup == &"")
+
+
+## Power-up crystals (RUSH, SLOW TIME): collectibles that start a timed power-up when shot.
+static func powerups() -> Array:
+	if _defs.is_empty():
+		_build()
+	return _defs.values().filter(func(d): return d.powerup != &"")
+
+
+## Endless-mode obstacles that unlock on higher levels (see LevelModel.EXTRAS).
+static func extras() -> Array:
+	if _defs.is_empty():
+		_build()
+	return _defs.values().filter(func(d): return d.extra)
 
 
 static func _add(id: StringName, props: Dictionary) -> void:
@@ -70,6 +85,43 @@ static func _build() -> void:
 		"motion": M.SWING, "amp": 0.85, "speed": 1.7, "rope": 2.8, "hp": 2, "slowdown": 0.5,
 		"penalty": 8, "warn": true, "frag_style": &"brass", "frag_n": 4,
 		"purpose": "Armoured swinging weight: a gamble to ignore, two hits to remove."})
+
+	# --- EXTRAS: endless-mode obstacles for higher levels. Same data-driven system, new behaviours. -----
+	_add(&"windmill", {"extra": true,
+		"category": C.MANDATORY, "visual": &"gate", "half": Vector2(2.9, 0.32), "thickness": 0.3,
+		"motion": M.ROTATE, "speed": 1.4, "hp": 2, "slowdown": 0.5, "penalty": 9,
+		"frag_style": &"brass", "frag_n": 4,
+		"purpose": "Level 2+: a big blade turning across the tunnel. Shoot it, or time the gap between sweeps."})
+	_add(&"drift_mine", {"extra": true,
+		"category": C.HAZARD, "shape": S.SPHERE, "visual": &"ember", "mesh_kind": &"mine",
+		"half": Vector2(0.75, 0.75), "motion": M.SLIDE, "amp": 3.4, "speed": 1.2,
+		"penalty": 11, "warn": true, "frag_style": &"ember", "frag_n": 4,
+		"purpose": "Level 3+: an ember mine that drifts side to side, so it does not stay where you aimed."})
+	_add(&"shutter_gate", {"extra": true,
+		"category": C.MANDATORY, "visual": &"gate", "half": Vector2(1.0, 2.0), "thickness": 0.15,
+		"motion": M.SLIDE, "amp": 5.6, "speed": 2.6, "penalty": Config.HIT_PENALTY,
+		"frag_style": &"frost", "frag_n": 5,
+		"purpose": "Level 4+: a fast gate. Shutters come in pairs sliding in opposite directions."})
+	_add(&"pulse_core", {"extra": true,
+		"category": C.HAZARD, "shape": S.SPHERE, "visual": &"ember", "mesh_kind": &"mine",
+		"half": Vector2(1.1, 1.1), "motion": M.PULSE, "amp": 0.3, "speed": 2.4, "hp": 3,
+		"penalty": 12, "warn": true, "frag_style": &"ember", "frag_n": 5,
+		"purpose": "Level 5+: a big armoured core that swells and shrinks. Three hits to burst it."})
+	_add(&"heavy_pendulum", {"extra": true,
+		"category": C.HAZARD, "visual": &"brass", "half": Vector2(1.1, 1.1), "thickness": 0.6,
+		"motion": M.SWING, "amp": 1.15, "speed": 2.3, "rope": 2.8, "hp": 3, "slowdown": 0.45,
+		"penalty": 10, "warn": true, "frag_style": &"brass", "frag_n": 4,
+		"purpose": "Level 6+: a faster, wider and tougher swinging weight."})
+
+	# --- POWER-UPS: shoot the crystal to start a 10 s power-up. -------------------------------------
+	_add(&"rush_crystal", {"powerup": &"rush",
+		"category": C.COLLECTIBLE, "shape": S.SPHERE, "visual": &"rush", "mesh_kind": &"sphere",
+		"half": Vector2(0.6, 0.6), "motion": M.BOB, "frag_style": &"rush", "frag_n": 5,
+		"purpose": "Amber crystal: shoot it for RUSH, ten seconds of unlimited sparks."})
+	_add(&"slow_crystal", {"powerup": &"slow",
+		"category": C.COLLECTIBLE, "shape": S.SPHERE, "visual": &"slow", "mesh_kind": &"sphere",
+		"half": Vector2(0.6, 0.6), "motion": M.BOB, "frag_style": &"slow", "frag_n": 5,
+		"purpose": "Blue crystal: shoot it for SLOW TIME, ten seconds with everything at 60% speed."})
 
 	# --- COLLECTIBLE: refills ammo; rewards accurate aiming. -------------------------
 	_add(&"seed_pod", {

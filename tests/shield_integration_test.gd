@@ -22,6 +22,7 @@ func _new_main() -> Node:
 	var main: Node = load("res://main.tscn").instantiate()
 	main.autostart = true
 	main.fixed_seed = 21
+	main.obstacles_harmless = false
 	root.add_child(main)
 	return main
 

@@ -54,6 +54,10 @@ const ZONES := [
 	},
 ]
 
+## Endless mode (set by main.gd): the four chambers repeat forever and every level (4 chambers) rotates
+## the hue of the whole palette (see LevelModel). Off = the original single 500 m campaign level.
+static var endless := false
+
 const CAPS := {"island": 28, "spire": 28, "arch": 16, "hoop": 8, "hang": 48, "orb": 640, "ribbon": 44, "wave": 56, "tower": 14}
 ## Items are never placed within this distance of the lane box (|x| <= 7, |y| <= 3).
 const LANE_MARGIN := 2.0
@@ -107,6 +111,8 @@ func bind(e: Environment, l: DirectionalLight3D) -> void:
 # ------------------------------------------------------------------ palettes
 
 static func zone_index(z: float) -> int:
+	if endless:
+		return posmod(int(floorf(maxf(-z, 0.0) / ZONE_LEN)), ZONES.size())
 	return clampi(int(floorf(-z / ZONE_LEN)), 0, ZONES.size() - 1)
 
 
@@ -114,6 +120,8 @@ static func zone_index(z: float) -> int:
 ## into the next one.
 static func palette_at(z: float) -> Dictionary:
 	var d := maxf(-z, 0.0)
+	if endless:
+		return _endless_palette_at(d)
 	var i := clampi(int(floorf(d / ZONE_LEN)), 0, ZONES.size() - 1)
 	var into := d - i * ZONE_LEN
 	var w := 0.0
@@ -128,6 +136,28 @@ static func palette_at(z: float) -> Dictionary:
 		if k == "name" or k == "w":
 			continue
 		out[k] = (a[k] as Color).lerp(b[k], w)
+	out["w"] = a.w
+	return out
+
+
+## Endless variant of palette_at: chamber k uses zone k % 4 on level k / 4 (hue-rotated per level),
+## and the last BLEND metres of every chamber fade into the next one, across level boundaries too.
+static func _endless_palette_at(d: float) -> Dictionary:
+	var n := ZONES.size()
+	var k := int(floorf(d / ZONE_LEN))
+	var into := d - k * ZONE_LEN
+	var a := LevelModel.shift_palette(ZONES[k % n], LevelModel.hue_shift(k / n))
+	var w := 0.0
+	if into > ZONE_LEN - BLEND:
+		w = smoothstep(0.0, 1.0, (into - (ZONE_LEN - BLEND)) / BLEND)
+	if w <= 0.0:
+		return a
+	var b := LevelModel.shift_palette(ZONES[(k + 1) % n], LevelModel.hue_shift((k + 1) / n))
+	var out := {"name": a.name}
+	for key in a:
+		if key == "name" or key == "w":
+			continue
+		out[key] = (a[key] as Color).lerp(b[key], w)
 	out["w"] = a.w
 	return out
 
@@ -181,7 +211,7 @@ func update(cam_z: float, delta: float) -> void:
 		_pal_timer = 0.0
 		_palette = palette_at(cam_z)
 		apply_palette(_palette)
-	while next_seg_z > cam_z - Config.VIEW_DIST - 30.0 and next_seg_z > -Config.LEVEL_LENGTH - 120.0:
+	while next_seg_z > cam_z - Config.VIEW_DIST - 30.0 and (endless or next_seg_z > -Config.LEVEL_LENGTH - 120.0):
 		_spawn_segment(next_seg_z)
 		next_seg_z -= SEG
 	while not segments.is_empty() and segments[0].z > cam_z + 34.0:

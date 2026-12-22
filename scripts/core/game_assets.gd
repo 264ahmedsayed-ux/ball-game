@@ -192,6 +192,10 @@ func _build_solids() -> void:
 		"emit_color": Color(0.7, 0.45, 1.0), "emit_base": 1.2, "rim": 1.0, "roughness_v": 0.1})
 	solid_mats[&"bloom"] = _solid({"base_color": Color(1.0, 0.45, 0.75), "base_alpha": 0.85,
 		"emit_color": Color(1.0, 0.35, 0.7), "emit_base": 0.8, "emit_pulse": 0.9, "rim": 0.9, "roughness_v": 0.15})
+	solid_mats[&"rush"] = _solid({"base_color": Color(1.0, 0.72, 0.12), "base_alpha": 0.9,
+		"emit_color": Color(1.0, 0.6, 0.05), "emit_base": 1.3, "emit_pulse": 1.0, "rim": 1.0, "roughness_v": 0.1})
+	solid_mats[&"slow"] = _solid({"base_color": Color(0.35, 0.65, 1.0), "base_alpha": 0.9,
+		"emit_color": Color(0.2, 0.5, 1.0), "emit_base": 1.3, "emit_pulse": 1.0, "rim": 1.0, "roughness_v": 0.1})
 	solid_mats[&"ember"] = _material(EMBER_MINE_SHADER)
 	solid_mats[&"brass"] = _material(BRASS_SHADER)
 	solid_mats[&"rope"] = _solid({"base_color": Color(0.5, 0.4, 0.22), "roughness_v": 0.7})
@@ -318,6 +322,10 @@ func _build_fragment_styles() -> void:
 	frag_styles["prism"] = _style(prism, shard, 0.4, 0.5, 1.0, 1.8, 3.0, 1.2)
 	var bloom := _emissive(Color(1.0, 0.45, 0.75, 0.85), Color(1.0, 0.35, 0.7), 1.6, true)
 	frag_styles["bloom"] = _style(bloom, spark, 0.22, 0.9, 1.7, 1.2, 2.2, 1.4)
+	var rush_f := _emissive(Color(1.0, 0.72, 0.12, 0.9), Color(1.0, 0.6, 0.05), 1.8, true)
+	frag_styles["rush"] = _style(rush_f, spark, 0.22, 0.9, 1.7, 1.2, 2.2, 1.4)
+	var slow_f := _emissive(Color(0.35, 0.65, 1.0, 0.9), Color(0.2, 0.5, 1.0), 1.8, true)
+	frag_styles["slow"] = _style(slow_f, spark, 0.22, 0.9, 1.7, 1.2, 2.2, 1.4)
 	frag_styles["pod"] = _style(crystal_mat, crystal_shard, 0.34, 1.0, 1.0, 2.0, 3.2, 1.0)
 
 

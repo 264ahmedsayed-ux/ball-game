@@ -16,6 +16,9 @@ var info_img: TextureRect  # the end-screen summary baked ONCE into a texture: 1
 var _bake_vp: SubViewport
 var buttons_box: VBoxContainer
 var kind: StringName = &""
+var best_text := ""                     # main.gd: "BEST  420 m", shown under the title of the main menu
+var over_title := "OUT OF SPARKS"       # main.gd sets "OUT OF LIVES" when the lives ran out
+var return_kind: StringName = &"main"   # where SETTINGS -> BACK goes
 
 
 func _ready() -> void:
@@ -126,21 +129,22 @@ func show_menu(menu_kind: StringName, lines: Array = []) -> void:
 		&"main":
 			title.text = "PRISM DRIFT"
 			subtitle.text = "Glide through the star-lantern. Break what blocks you. Spend every spark wisely."
-			buttons = [[&"play", "PLAY"], [&"sounds", "SOUND LAB"]]
+			if best_text != "":
+				subtitle.text += "\n" + best_text
+			buttons = [[&"play", "PLAY"], [&"settings", "SETTINGS"]]
 			if not OS.has_feature("mobile") and not OS.has_feature("web"):
 				buttons.append([&"quit", "QUIT"])
-		&"sounds":
-			title.text = "SOUND LAB"
-			subtitle.text = "Tap a button to hear the sound. All sounds are original and synthesized."
-			buttons = [[&"snd_launch", "SPARK LAUNCH"], [&"snd_impact", "EMBER IMPACT"],
-				[&"snd_resin", "RESIN BREAKS"], [&"snd_frost", "FROST BREAKS"],
-				[&"snd_obsidian", "OBSIDIAN BREAKS"], [&"snd_brass", "BRASS BREAKS"],
-				[&"snd_brass_hit", "BRASS HIT (CHIP)"], [&"menu", "BACK"]]
+		&"settings":
+			title.text = "SETTINGS"
+			subtitle.text = "Tap a button to change it. Lower graphics run faster on slow devices."
+			buttons = [[&"set_sound", "SOUND: " + ("OFF" if GameSettings.muted else "ON")],
+				[&"set_gfx", "GRAPHICS: " + GameSettings.quality_name()],
+				[&"settings_back", "BACK"]]
 		&"pause":
 			title.text = "PAUSED"
-			buttons = [[&"resume", "RESUME"], [&"restart", "RESTART"], [&"menu", "MAIN MENU"]]
+			buttons = [[&"resume", "RESUME"], [&"restart", "RESTART"], [&"settings", "SETTINGS"], [&"menu", "MAIN MENU"]]
 		&"over":
-			title.text = "OUT OF SPARKS"
+			title.text = over_title
 			buttons = [[&"restart", "TRY AGAIN"], [&"menu", "MAIN MENU"]]
 		&"complete":
 			title.text = "CHAMBER CLEARED"

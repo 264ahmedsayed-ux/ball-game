@@ -13,6 +13,8 @@ enum State { MENU, PLAYING, PAUSED, OVER }
 
 ## Set by Restart so the game starts immediately after the scene reloads.
 static var skip_menu := false
+## The run starts this many metres in (used when a saved pause is restored).
+static var start_distance := 0.0
 ## Tests and tools set this before adding the node to start without the menu.
 var autostart := false
 ## Tests set a fixed seed (>= 0) for reproducible runs; -1 means random.
@@ -20,6 +22,25 @@ var fixed_seed := -1
 ## Level generator to use (see GeneratorSelect). Release builds always end up on Phase 3.
 var generator_version := GeneratorSelect.DEFAULT
 var state := State.MENU
+## Endless mode: no finish gate, a new level every Config.LEVEL_LENGTH metres (new colours, faster, denser,
+## higher-tempo music). Tests that need the original single 500 m level set this to false before add_child.
+var endless := true
+## Endless mode lives (see LivesModel). Off = the first time you run dry the run ends, as in the campaign.
+var lives_on := true
+## Endless mode: hand-built rooms per level (the chunk planner) instead of random rows.
+var rooms := true
+## Mirrors Config.TEST_HARMLESS_OBSTACLES; tests that check crash rules set this to false.
+var obstacles_harmless := Config.TEST_HARMLESS_OBSTACLES
+## Max ammo mode: sparks never run out (held at Config.MAX_AMMO). Debug key M toggles it.
+var max_ammo := Config.TEST_MAX_AMMO
+## Timed power-ups picked up in the level: RUSH (unlimited sparks) and SLOW TIME, 10 s each (see PowerupModel).
+var powerups := PowerupModel.new()
+var level := 0
+var _slow_music := false
+var persist_run := false   # real play (not a test): pausing / closing saves the run, the next launch restores it
+var run_seed := 0
+var _resumed_from_save := false
+var checkpoint := 0.0   # distance of the last checkpoint reached this run (0 = none yet)
 var game_over: bool:
 	get: return state == State.OVER
 
@@ -31,6 +52,12 @@ var speed := Config.BASE_SPEED
 var balls_left := Config.START_BALLS
 var score := 0
 var strategy := StrategyState.new()   # Phase 3: combo / accuracy / recovery / material rules (pure logic)
+var streak := StreakModel.new()       # multi-ball: consecutive volleys that hit -> 2/3/4 balls per tap
+var _volley_of := {}                  # spark id -> volley id (one volley = the balls of one tap)
+var _volleys := {}                    # volley id -> {pending, hit, missed}
+var _next_volley := 1
+var lives := LivesModel.new()         # endless mode: running out of sparks costs a life
+var shield := ShieldModel.new()       # absorbs one crash; granted when the combo reaches SHIELD_COMBO_MULT
 var _debug_timer := 0.0
 
 var cam: Camera3D
@@ -38,6 +65,7 @@ var rng := RandomNumberGenerator.new()          # gameplay/cosmetic randomness (
 var level_rng := RandomNumberGenerator.new()    # level generation ONLY: a seed always gives the same level
 var assets: GameAssets
 var sfx: Sfx
+var music: Music
 var world: World
 var field: ObstacleField
 var fragments: Fragments
@@ -78,20 +106,30 @@ func _ready() -> void:
 		set_process(false)
 		set_process_unhandled_input(false)
 		return
-	if fixed_seed >= 0:
+	persist_run = fixed_seed < 0 and not autostart and not skip_menu
+	var saved := SavedGame.load_game() if persist_run else {}
+	if not saved.is_empty():
+		rng.seed = int(saved.seed)   # same seed = the same rooms ahead (a seed may be negative: never test it with >= 0)
+	elif fixed_seed >= 0:
 		rng.seed = fixed_seed
 	else:
 		rng.randomize()
+	run_seed = rng.seed
 	level_rng.seed = rng.randi()   # level generation gets its own stream (see level_rng)
+	EnvironmentArt.endless = endless
 	_setup_environment()
 	assets = GameAssets.new()
 	assets.build()
 
 	sfx = Sfx.new()
 	add_child(sfx)
+	music = Music.new()
+	add_child(music)
 
 	world = World.new()
 	add_child(world)
+	world.endless = endless
+	world.use_rooms = endless and rooms
 	world.setup(assets, level_rng, generator_version)
 	field = world.field
 	_install_sky()
@@ -112,19 +150,80 @@ func _ready() -> void:
 
 	hud = Hud.new()
 	add_child(hud)
+	hud.set_endless(endless)
+	hud.set_lives(lives.lives if (endless and lives_on) else 0)
 	hud.pause_pressed.connect(pause_game)
 
 	menus = MenuLayer.new()
 	add_child(menus)
 	menus.action.connect(_on_menu_action)
 
+	if not saved.is_empty():
+		start_distance = float(saved.distance)
+	if start_distance > 0.0:
+		_apply_start_distance()
 	# Show the first rows behind the menu, then wait for Play (or start at once).
 	world.update(cam.position.z, 0.0, 0.0)
 	if skip_menu or autostart:
 		skip_menu = false
 		state = State.PLAYING
+		_start_music()
+	elif not saved.is_empty():
+		_restore_saved(saved)
 	else:
+		menus.best_text = _best_text()
 		menus.show_menu(&"main")
+
+
+## Back to the pause the player left: same seed, same place, same sparks / lives / points, game paused.
+func _restore_saved(saved: Dictionary) -> void:
+	start_distance = 0.0
+	balls_left = int(saved.balls)
+	lives.lives = int(saved.lives)
+	strategy.points = int(saved.points)
+	hud.set_lives(lives.lives if (endless and lives_on) else 0)
+	_resumed_from_save = true
+	state = State.PAUSED
+	get_tree().paused = true
+	menus.show_menu(&"pause", [_distance_text(), "Sparks left: %d" % balls_left])
+
+
+func _save_run() -> void:
+	if not persist_run or score <= 0:
+		return
+	_record_run()   # a run you leave (pause / close) still counts for the records
+	SavedGame.save({"seed": run_seed, "distance": -cam.position.z, "balls": balls_left, "lives": lives.lives,
+		"points": strategy.points})
+
+
+## Continue from a checkpoint: put the camera there and make every streaming system start from that distance.
+func _apply_start_distance() -> void:
+	var d := start_distance
+	cam.position.z = -d
+	score = int(d)
+	checkpoint = d
+	if endless:
+		level = LevelModel.level_of(d)
+	world.next_obstacle_z = -d - 30.0
+	if world.rooms != null:
+		world.rooms.start_at(d)
+	world.next_ring_z = -d
+	world.env_art.next_seg_z = -d
+	world.env_art.apply_palette(EnvironmentArt.palette_at(-d))
+	_announced_zone = EnvironmentArt.zone_index(-d)   # no banner flash at the continue point
+
+
+## Applies the saved settings: sound on/off and graphics quality (High = everything, Medium = no shadows and a
+## slightly lower render resolution, Low = also no glow and a lower resolution).
+func _apply_settings() -> void:
+	GameSettings.load_settings()
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), GameSettings.muted)
+	var q := GameSettings.quality
+	if light != null:
+		light.shadow_enabled = q == GameSettings.Quality.HIGH and not OS.has_feature("mobile")
+	if environment != null:
+		environment.glow_enabled = q != GameSettings.Quality.LOW
+	get_viewport().scaling_3d_scale = GameSettings.RENDER_SCALE[q]
 
 
 func _install_sky() -> void:
@@ -165,6 +264,7 @@ func _setup_environment() -> void:
 	light.shadow_blur = 1.5
 	light.directional_shadow_max_distance = 45.0
 	add_child(light)
+	_apply_settings()
 
 	cam = Camera3D.new()
 	# Landscape: keep the HORIZONTAL fov constant so a wide phone, a 16:9 screen and a 4:3
@@ -178,6 +278,24 @@ func _setup_environment() -> void:
 # ---------------------------------------------------------------- input
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Debug builds only: press H to grant the shield (for testing without chasing a x3 combo).
+	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo \
+			and event.keycode == KEY_H and state == State.PLAYING:
+		shield.activate()
+		hud.popup("SHIELD UP", Hud.TEAL)
+		return
+	# Debug builds only: press M to toggle max ammo mode.
+	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_M:
+		max_ammo = not max_ammo
+		if max_ammo:
+			balls_left = Config.MAX_AMMO
+		hud.popup("MAX AMMO ON" if max_ammo else "MAX AMMO OFF", Hud.AMBER)
+		return
+	# Debug builds only: press L to jump to the start of the next level (endless mode).
+	if OS.is_debug_build() and endless and event is InputEventKey and event.pressed and not event.echo \
+			and event.keycode == KEY_L and state == State.PLAYING:
+		cam.position.z = -(level + 1) * Config.LEVEL_LENGTH - 1.0
+		return
 	if event.is_action_pressed("ui_cancel"):
 		if state == State.PLAYING:
 			pause_game()
@@ -199,14 +317,28 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _fire(screen_pos: Vector2) -> void:
+	if max_ammo:
+		balls_left = Config.MAX_AMMO
 	if balls_left <= 0:
 		return
-	balls_left -= 1
+	if not (max_ammo or powerups.rush_on()):   # RUSH: unlimited sparks
+		balls_left -= 1   # a tap costs ONE spark however many balls fly
 	sfx.play(sfx.snd_throw, -4.0, rng.randf_range(0.95, 1.08))
-	var ball := projectiles.fire(cam, screen_pos)
-	if not ball.is_empty():
+	var n := streak.balls_per_tap()
+	var vid := _next_volley
+	_next_volley += 1
+	var vol := {"pending": 0, "hit": false, "missed": false}
+	for i in n:
+		var off := (i - (n - 1) * 0.5) * Config.VOLLEY_SPREAD_PX
+		var ball := projectiles.fire(cam, screen_pos + Vector2(off, 0.0))
+		if ball.is_empty():
+			continue
 		var tgt: Obstacle = projectiles.last_target
 		ball.id = strategy.on_fire(tgt.get_instance_id() if tgt != null else -1)
+		_volley_of[ball.id] = vid
+		vol.pending += 1
+	if vol.pending > 0:
+		_volleys[vid] = vol
 
 
 # ---------------------------------------------------------------- loop
@@ -214,6 +346,9 @@ func _fire(screen_pos: Vector2) -> void:
 func _process(delta: float) -> void:
 	# A long hitch (alt-tab, GC, thermal throttle) must not teleport the camera or balls.
 	delta = minf(delta, MAX_DELTA)
+	powerups.tick(delta)   # power-up timers run in real time
+	if powerups.slow_on():
+		delta *= Config.SLOW_TIME_SCALE   # SLOW TIME power-up: every system sees slower time
 	t_total += delta
 	_update_debug(delta)
 	fragments.step(delta)
@@ -222,28 +357,49 @@ func _process(delta: float) -> void:
 	if state != State.PLAYING:
 		return
 
+	if max_ammo:
+		balls_left = Config.MAX_AMMO   # refilled before the out-of-sparks check below
 	var prev_z := cam.position.z
 	# Momentum: after a crash you lose speed and accelerate back smoothly.
 	speed_mul = move_toward(speed_mul, 1.0, delta * 0.7)
-	speed = minf(Config.MAX_SPEED, Config.BASE_SPEED + score * 0.02) * speed_mul
+	if endless:
+		# gentler than the campaign: lower start, slower climb, small top-speed gain per level
+		speed = minf(LevelModel.max_speed(level), Config.ENDLESS_BASE_SPEED + score * Config.ENDLESS_SPEED_RAMP) * speed_mul
+	else:
+		speed = minf(Config.MAX_SPEED, Config.BASE_SPEED + score * 0.02) * speed_mul
 	cam.position.z -= speed * delta
 	travelled += speed * delta
 	score = int(-cam.position.z)
 
+	if endless:
+		_check_level_up()
+	_check_checkpoint()
 	strategy.tick(travelled)
+	var had_shield := shield.hits_left > 0
+	shield.tick(delta)
+	if had_shield and shield.hits_left == 0:
+		hud.popup("SHIELD EXPIRED", Hud.CREAM)
 	hud.set_combo(strategy.combo.steps, strategy.points)
+	hud.set_shield(shield.hits_left, shield.time_left)
+	hud.set_powerups(powerups.rush_left, powerups.slow_left)
+	if powerups.slow_on() != _slow_music:
+		_slow_music = powerups.slow_on()
+		music.set_pitch(Config.SLOW_MUSIC_PITCH if _slow_music else 1.0)
 	_check_camera_hits(prev_z)
 	projectiles.step(delta, cam)
 	world.update(cam.position.z, delta, t_total)
 	if world.env_art.current_zone != _announced_zone and state == State.PLAYING:
 		_announced_zone = world.env_art.current_zone
-		hud.announce(String(EnvironmentArt.ZONES[_announced_zone].name).to_upper())
+		var zone_name := String(EnvironmentArt.ZONES[_announced_zone].name).to_upper()
+		if endless and level > 0 and _announced_zone == 0:
+			zone_name = "LEVEL %d  -  %s" % [level + 1, zone_name]
+		hud.announce(zone_name)
 	hud.refresh(delta, balls_left, score)
 
-	if -cam.position.z >= Config.LEVEL_LENGTH:
+	if not endless and -cam.position.z >= Config.LEVEL_LENGTH:
 		_win()
 	elif balls_left <= 0 and projectiles.is_empty():
-		_end_game()
+		_out_of_sparks()
 
 
 ## Head bob, gentle sway, speed-dependent FOV and crash shake.
@@ -264,6 +420,20 @@ func _update_camera_feel(delta: float) -> void:
 ## Flying into an obstacle costs ammo and speed and smashes it.
 func _check_camera_hits(prev_z: float) -> void:
 	for o in field.camera_hits(prev_z, cam.position):
+		if obstacles_harmless:
+			# TESTING: the obstacle's effects on the run are switched off (see Config.TEST_HARMLESS_OBSTACLES).
+			# penalty / slowdown / combo reset / shake are skipped, the pane still shatters.
+			fragments.shatter(o, Vector3(0, 0, -speed), Vector3(cam.position.x, cam.position.y, o.z))
+			field.remove(o)
+			continue
+		if shield.absorb_hit():
+			# Shield soaks the crash: no ammo loss, no slowdown, no combo reset; the pane still shatters.
+			hud.popup("SHIELD!", Hud.TEAL)
+			sfx.play(sfx.snd_chip, -2.0)
+			trauma = minf(1.0, trauma + 0.3)
+			fragments.shatter(o, Vector3(0, 0, -speed), Vector3(cam.position.x, cam.position.y, o.z))
+			field.remove(o)
+			continue
 		var penalty := o.def.penalty
 		balls_left = maxi(0, balls_left - penalty)
 		hud.flash("-%d" % penalty)
@@ -271,6 +441,7 @@ func _check_camera_hits(prev_z: float) -> void:
 		if strategy.combo.steps > 0:
 			sfx.play(sfx.snd_combo_reset, -4.0)
 		strategy.on_crash(o.get_instance_id(), o.def.id)
+		_streak_changed(streak.on_crash())
 		trauma = minf(1.0, trauma + (0.9 if o.category == ObstacleDef.Category.HAZARD else 0.7))
 		speed_mul = Config.CRASH_SLOW
 		fragments.shatter(o, Vector3(0, 0, -speed), Vector3(cam.position.x, cam.position.y, o.z))
@@ -291,6 +462,8 @@ func _on_ball_hit_obstacle(o: Obstacle, impulse: Vector3, hit_pos: Vector3) -> v
 		trauma = minf(1.0, trauma + 0.08)
 		return
 	var d := o.def
+	if d.powerup != &"":
+		_activate_powerup(d.powerup)
 	if d.reward_ammo > 0:
 		balls_left += d.reward_ammo
 		strategy.on_ammo_reward(d.reward_ammo)
@@ -302,11 +475,22 @@ func _on_ball_hit_obstacle(o: Obstacle, impulse: Vector3, hit_pos: Vector3) -> v
 		trauma = minf(1.0, trauma + 0.12)
 
 
+## A power-up crystal was shot: RUSH (unlimited sparks) or SLOW TIME starts for Config.POWERUP_DURATION seconds.
+func _activate_powerup(kind: StringName) -> void:
+	powerups.activate(kind)
+	if kind == PowerupModel.RUSH:
+		hud.popup("RUSH  -  UNLIMITED SPARKS", Hud.AMBER)
+	else:
+		hud.popup("SLOW TIME", Hud.TEAL)
+	sfx.play(sfx.snd_combo_up, -2.0)
+	trauma = minf(1.0, trauma + 0.25)
+
+
 ## Strategy layer: points, combo steps, skill refunds, mine chain reaction (rules in scripts/strategy).
 func _score_destroyed(o: Obstacle, sid: int) -> void:
 	var cands: Array = []
 	var mine_pos := Vector3(o.pos.x, o.pos.y, o.z)
-	if o.def.id == &"ember_mine":
+	if StrategyTuning.role_of(o.def.id) == &"mine":   # ember_mine and the drifting mine both detonate
 		for q in field.obstacles:
 			if q != o:
 				cands.append({"uid": q.get_instance_id(), "def_id": q.def.id, "role": StrategyTuning.role_of(q.def.id),
@@ -318,6 +502,9 @@ func _score_destroyed(o: Obstacle, sid: int) -> void:
 	if r.points > 0:
 		hud.popup("+%d X%d" % [r.points, r.mult] if r.mult > 1 else "+%d" % r.points,
 			Hud.CREAM if r.mult < 3 else Hud.AMBER)
+	if strategy.combo.multiplier() >= Config.SHIELD_COMBO_MULT and shield.hits_left == 0:
+		shield.activate()
+		hud.popup("SHIELD UP", Hud.TEAL)
 	if r.sparks > 0:
 		balls_left += r.sparks
 		hud.popup("+%d SPARKS" % r.sparks, Hud.TEAL)
@@ -337,11 +524,81 @@ func _score_destroyed(o: Obstacle, sid: int) -> void:
 		hud.popup("CHAIN X%d" % r.victims.size(), Hud.AMBER)
 
 
+## "250 / 500 m" in the campaign, "Level 3  -  1240 m" in endless mode.
+func _distance_text() -> String:
+	if endless:
+		return "Level %d  -  %d m" % [level + 1, score]
+	return "%d / %d m" % [score, int(Config.LEVEL_LENGTH)]
+
+
+## Reaching the start of a new chamber saves a checkpoint.
+func _check_checkpoint() -> void:
+	var c := LevelModel.checkpoint_at(float(score))
+	if c > checkpoint:
+		checkpoint = c
+		hud.popup("CHECKPOINT  %d m" % int(c), Hud.CREAM)
+
+
+func _start_music() -> void:
+	music.set_pitch(Config.SLOW_MUSIC_PITCH if powerups.slow_on() else 1.0)
+	music.play_level(level if endless else 0)
+
+
+## Endless mode: crossing a level boundary refills a few sparks and switches to the next tempo/colour tier.
+## (Palette, speed cap and row density follow `level` by themselves; see LevelModel.)
+func _check_level_up() -> void:
+	var now := LevelModel.level_of(score)
+	if now <= level:
+		return
+	level = now
+	balls_left += Config.LEVEL_UP_SPARKS
+	hud.popup("LEVEL %d  +%d SPARKS" % [level + 1, Config.LEVEL_UP_SPARKS], Hud.AMBER)
+	sfx.play(sfx.snd_combo_up, -3.0)
+	trauma = minf(1.0, trauma + 0.35)
+	music.play_level(level)
+
+
 func _on_spark_finished(sid: int) -> void:
 	var before := strategy.combo.tier()
-	strategy.on_spark_finished(sid)
+	var r := strategy.on_spark_finished(sid)
 	if strategy.combo.tier() < before:
 		sfx.play(sfx.snd_combo_reset, -4.0)
+	_resolve_volley(sid, r)
+
+
+## A volley (the balls of one tap) is decided when its last ball finishes: any HIT keeps the streak,
+## otherwise a MISS breaks it; a volley that was only VOID changes nothing.
+func _resolve_volley(sid: int, r: int) -> void:
+	var vid: int = _volley_of.get(sid, -1)
+	if vid < 0:
+		return
+	_volley_of.erase(sid)
+	var vol: Dictionary = _volleys.get(vid, {})
+	if vol.is_empty():
+		return
+	vol.pending -= 1
+	if r == AccuracyModel.Result.HIT:
+		vol.hit = true
+	elif r == AccuracyModel.Result.MISS:
+		vol.missed = true
+	if vol.pending > 0:
+		return
+	_volleys.erase(vid)
+	var d := 0
+	if vol.hit:
+		d = streak.on_volley_hit()
+	elif vol.missed:
+		d = streak.on_volley_miss()
+	_streak_changed(d)
+
+
+func _streak_changed(d: int) -> void:
+	if d > 0:
+		hud.popup("%d BALLS PER TAP" % streak.balls_per_tap(), Hud.TEAL)
+		sfx.play(sfx.snd_combo_up, -3.0)
+	elif d < 0:
+		hud.popup("STREAK LOST", Hud.CRIMSON)
+	hud.set_streak(streak.streak, streak.balls_per_tap(), streak.to_next())
 
 
 ## Debug-build overlay: FPS, fragment/obstacle counts and draw calls (for on-device profiling).
@@ -365,7 +622,8 @@ func pause_game() -> void:
 		return
 	state = State.PAUSED
 	get_tree().paused = true
-	menus.show_menu(&"pause", ["%d / %d m" % [score, int(Config.LEVEL_LENGTH)], "Sparks left: %d" % balls_left])
+	_save_run()
+	menus.show_menu(&"pause", [_distance_text(), "Sparks left: %d" % balls_left])
 
 
 func resume_game() -> void:
@@ -374,6 +632,9 @@ func resume_game() -> void:
 	get_tree().paused = false
 	menus.hide_menu()
 	state = State.PLAYING
+	if _resumed_from_save:
+		_resumed_from_save = false
+		_start_music()
 
 
 func _on_menu_action(act: StringName) -> void:
@@ -381,30 +642,33 @@ func _on_menu_action(act: StringName) -> void:
 		&"play":
 			menus.hide_menu()
 			state = State.PLAYING
+			_start_music()
 		&"resume":
 			resume_game()
 		&"restart":
+			SavedGame.clear()
+			start_distance = 0.0
 			_reload(true)
 		&"menu":
+			SavedGame.clear()
+			start_distance = 0.0
 			_reload(false)
 		&"quit":
 			get_tree().quit()
-		&"sounds":
-			menus.show_menu(&"sounds")
-		&"snd_launch":
-			sfx.play(sfx.snd_throw)
-		&"snd_impact":
-			sfx.play(sfx.snd_impact)
-		&"snd_resin":
-			sfx.play(sfx.snd_break["resin"])
-		&"snd_frost":
-			sfx.play(sfx.snd_break["frost"])
-		&"snd_obsidian":
-			sfx.play(sfx.snd_break["obsidian"])
-		&"snd_brass":
-			sfx.play(sfx.snd_break["brass"])
-		&"snd_brass_hit":
-			sfx.play(sfx.snd_chip)
+		&"settings":
+			if menus.kind != &"settings":
+				menus.return_kind = menus.kind
+			menus.show_menu(&"settings")
+		&"set_sound":
+			GameSettings.toggle_mute()
+			_apply_settings()
+			menus.show_menu(&"settings")
+		&"set_gfx":
+			GameSettings.cycle_quality()
+			_apply_settings()
+			menus.show_menu(&"settings")
+		&"settings_back":
+			menus.show_menu(menus.return_kind)
 
 
 func _reload(skip: bool) -> void:
@@ -414,6 +678,8 @@ func _reload(skip: bool) -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and (state == State.PLAYING or state == State.PAUSED):
+		_save_run()   # closing the game mid-run keeps the run: the next launch returns to a pause
 	if not OS.has_feature("mobile"):
 		return
 	# Android: the back button pauses/resumes; leaving the app pauses automatically.
@@ -426,12 +692,54 @@ func _notification(what: int) -> void:
 		pause_game()
 
 
+## Out of sparks: with lives left you lose one, get a fresh set of sparks and a short shield, and fly on.
+func _out_of_sparks() -> void:
+	if not (endless and lives_on) or not lives.lose():
+		hud.set_lives(lives.lives)
+		_end_game()
+		return
+	balls_left = Config.START_BALLS
+	shield.activate()
+	shield.time_left = Config.LIFE_GRACE_SHIELD
+	_streak_changed(streak.on_crash())
+	trauma = 1.0
+	sfx.play(sfx.snd_crash, -2.0)
+	hud.set_lives(lives.lives)
+	hud.popup("LIFE LOST  -  %d LEFT" % lives.lives, Hud.CRIMSON)
+
+
 func _end_game() -> void:
 	state = State.OVER
+	SavedGame.clear()
+	var rec := _record_run()
+	menus.over_title = "OUT OF LIVES" if (lives.is_out() and endless and lives_on) else "OUT OF SPARKS"
+	music.stop()
 	hud.flash("")
 	sfx.play(sfx.snd_over)
 	var res := strategy.finish_run(false, balls_left, Config.START_BALLS)
-	menus.show_menu(&"over", ["Reached %d / %d m" % [score, int(Config.LEVEL_LENGTH)]] + _summary_lines(res))
+	menus.show_menu(&"over", ["Reached " + _distance_text()] + _record_lines(rec) + _summary_lines(res))
+
+
+## Saves the highest record (longest distance, most points) when this is real play. {} for test runs.
+func _record_run() -> Dictionary:
+	if not persist_run:
+		return {}
+	return Records.submit("endless" if endless else "campaign", score, strategy.points)
+
+
+func _record_lines(rec: Dictionary) -> Array:
+	if rec.is_empty():
+		return []
+	if rec.new_distance or rec.new_points:
+		return ["NEW RECORD!   %d m   %d pts" % [rec.best.distance, rec.best.points]]
+	return ["Best   %d m   %d pts" % [rec.best.distance, rec.best.points]]
+
+
+func _best_text() -> String:
+	if not persist_run:
+		return ""
+	var b := Records.best("endless" if endless else "campaign")
+	return "BEST  %d m   %d pts" % [b.distance, b.points] if int(b.distance) > 0 else ""
 
 
 ## End-of-run breakdown (session only: nothing is saved).
@@ -445,7 +753,9 @@ func _summary_lines(res: Dictionary) -> Array:
 
 func _win() -> void:
 	state = State.OVER
+	SavedGame.clear()
+	var rec := _record_run()
 	hud.show_stats(balls_left, int(Config.LEVEL_LENGTH))
 	sfx.play(sfx.snd_win)
 	var res := strategy.finish_run(true, balls_left, Config.START_BALLS)
-	menus.show_menu(&"complete", ["%d m flown   -   %d / 3 STARS" % [int(Config.LEVEL_LENGTH), res.stars]] + _summary_lines(res))
+	menus.show_menu(&"complete", ["%d m flown   -   %d / 3 STARS" % [int(Config.LEVEL_LENGTH), res.stars]] + _record_lines(rec) + _summary_lines(res))

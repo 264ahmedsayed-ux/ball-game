@@ -83,7 +83,7 @@ func _make_batch(key: String, st: Dictionary) -> void:
 	mmi.material_override = mat
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Fragments live in world space all along the level, so never cull the batch.
-	mmi.custom_aabb = AABB(Vector3(-60, -60, -1500), Vector3(120, 120, 1600))
+	mmi.custom_aabb = Config.WORLD_CULL_AABB
 	add_child(mmi)
 	batches.append(b)
 	_by_style[key] = b

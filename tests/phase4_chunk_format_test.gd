@@ -105,7 +105,9 @@ func _t_schema_matches_game() -> void:
 	_check(Schema.LEVEL_LENGTH == Config.LEVEL_LENGTH, "level length")
 	_check(Schema.CHAMBER_LEN == EnvironmentArt.ZONE_LEN and Schema.CHAMBER_COUNT == EnvironmentArt.ZONES.size(), "chambers")
 	_check(Schema.BASE_SPEED == Config.BASE_SPEED and Schema.MAX_SPEED == Config.MAX_SPEED, "speed limits")
-	_check(Schema.START_SPARKS == Config.START_BALLS, "start sparks")
+	# The planner models fairness with its own 30-spark budget. The game now starts a run with Config.START_BALLS (10),
+	# a deliberate difficulty choice, so the two are no longer tied together.
+	_check(Schema.START_SPARKS == 30, "planner start sparks budget")
 	_check(Schema.SPARK_RANGE == Config.BALL_RANGE, "spark range")
 	_check(Schema.ARCHETYPES.seed_pod.reward == Config.CRYSTAL_BONUS, "pod reward")
 	_check(Schema.FINISH_MARGIN == Pacing.PROFILES[&"current"].last_margin, "finish margin = approved pacing margin")

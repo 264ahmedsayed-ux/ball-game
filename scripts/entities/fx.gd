@@ -71,7 +71,7 @@ func _make_pool(mesh: Mesh, mat: Material, cap: int) -> Pool:
 	n.multimesh = mm
 	n.material_override = mat
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	n.custom_aabb = AABB(Vector3(-60, -60, -1500), Vector3(120, 120, 1600))
+	n.custom_aabb = Config.WORLD_CULL_AABB
 	add_child(n)
 	p.node = n
 	return p

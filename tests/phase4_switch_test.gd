@@ -18,6 +18,8 @@ func _check(ok: bool, what: String) -> void:
 
 func _make(version: int) -> Node:
 	var main: Node = load("res://main.tscn").instantiate()
+	main.endless = false   # these tests use the original single 500 m level
+	main.obstacles_harmless = false
 	main.autostart = true
 	main.fixed_seed = 21
 	if version >= 0:   # -1 = leave the default alone

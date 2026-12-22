@@ -27,6 +27,12 @@ var debug_text := ""
 var tap_fx: TapFx
 var banner: Banner
 var combo: ComboMeter
+var shield: ShieldIndicator
+var rush_ind: ShieldIndicator
+var slow_ind: ShieldIndicator
+var streak_meter: StreakMeter
+var lives_meter: LivesMeter
+var shield_tint: ColorRect   # full-screen teal filter while the shield is up
 var feed: PopupFeed
 var msg_timer := 0.0
 
@@ -41,6 +47,13 @@ func _ready() -> void:
 	tap_fx.set_anchors_preset(Control.PRESET_FULL_RECT)
 	tap_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(tap_fx)
+
+	shield_tint = ColorRect.new()
+	shield_tint.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shield_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shield_tint.color = Color(TEAL.r, TEAL.g, TEAL.b, 0.0)
+	shield_tint.visible = false
+	root.add_child(shield_tint)
 
 	ammo = AmmoGauge.new()
 	ammo.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -57,6 +70,30 @@ func _ready() -> void:
 	combo = ComboMeter.new()
 	combo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(combo)
+
+	lives_meter = LivesMeter.new()
+	lives_meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(lives_meter)
+
+	streak_meter = StreakMeter.new()
+	streak_meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(streak_meter)
+
+	shield = ShieldIndicator.new()
+	shield.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(shield)
+	rush_ind = ShieldIndicator.new()
+	rush_ind.label = "RUSH"
+	rush_ind.col = AMBER
+	rush_ind.duration = Config.POWERUP_DURATION
+	rush_ind.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(rush_ind)
+	slow_ind = ShieldIndicator.new()
+	slow_ind.label = "SLOW TIME"
+	slow_ind.col = Color(0.45, 0.72, 1.0)
+	slow_ind.duration = Config.POWERUP_DURATION
+	slow_ind.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(slow_ind)
 
 	feed = PopupFeed.new()
 	feed.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -127,6 +164,11 @@ func _layout() -> void:
 	_place(pause_btn, 1.0, 0.0, Vector2(84, 84), Vector2(-(EDGE + ins.z), EDGE + ins.y))
 	_place(track, 0.5, 0.0, Vector2(460, 64), Vector2(0, EDGE + ins.y))
 	_place(combo, 0.0, 0.0, Vector2(250, 78), Vector2(EDGE + ins.x, EDGE * 0.5 + 150.0 + ins.y))
+	_place(shield, 0.0, 0.0, Vector2(250, 56), Vector2(EDGE + ins.x, EDGE * 0.5 + 238.0 + ins.y))
+	_place(lives_meter, 1.0, 1.0, Vector2(140, 44), Vector2(-(EDGE + ins.z), -(EDGE * 0.5 + ins.w)))
+	_place(rush_ind, 0.0, 0.0, Vector2(250, 56), Vector2(EDGE + ins.x, EDGE * 0.5 + 366.0 + ins.y))
+	_place(slow_ind, 0.0, 0.0, Vector2(250, 56), Vector2(EDGE + ins.x, EDGE * 0.5 + 420.0 + ins.y))
+	_place(streak_meter, 0.0, 0.0, Vector2(250, 64), Vector2(EDGE + ins.x, EDGE * 0.5 + 296.0 + ins.y))
 	_place(feed, 1.0, 0.0, Vector2(300, 220), Vector2(-(EDGE + ins.z), 120.0 + ins.y))
 	_place(banner, 0.5, 0.0, Vector2(900, 90), Vector2(0, 110 + ins.y))
 	_place(flash_label, 0.5, 0.0, Vector2(700, 80), Vector2(0, 120 + ins.y))
@@ -154,6 +196,36 @@ func set_combo(steps: int, points: int) -> void:
 	combo.set_values(steps, points)
 
 
+## Timed power-ups: a draining ring each while RUSH / SLOW TIME last (seconds left, 0 = off).
+func set_powerups(rush_left: float, slow_left: float) -> void:
+	rush_ind.set_state(1 if rush_left > 0.0 else 0, rush_left)
+	slow_ind.set_state(1 if slow_left > 0.0 else 0, slow_left)
+
+
+## Shield read-out: a ring that drains with the remaining time. Hidden while there is no shield.
+func set_shield(hits_left: int, time_left: float) -> void:
+	shield.set_state(hits_left, time_left)
+	var on := hits_left > 0
+	shield_tint.visible = on
+	if on:
+		# soft teal wash; pulses faster and fades in when the shield is about to run out
+		var f := clampf(time_left / Config.SHIELD_DURATION, 0.0, 1.0)
+		var a := 0.09
+		if f < 0.3:
+			a = 0.04 + 0.05 * (0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.012))
+		shield_tint.color.a = a
+
+
+## Lives left (hearts as crimson diamonds, spent ones dim). Pass 0 to hide them (campaign / lives off).
+func set_lives(n: int) -> void:
+	lives_meter.set_lives(n)
+
+
+## Streak multi-ball read-out: streak count, balls per tap and progress to the next step.
+func set_streak(streak: int, balls: int, to_next: int) -> void:
+	streak_meter.set_values(streak, balls, to_next)
+
+
 ## Floating score popup ("+30 X3"); several can be alive, all drawn in one mesh.
 func popup(text: String, col: Color = CREAM) -> void:
 	feed.add(text, col)
@@ -173,6 +245,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if debug_label != null and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
 		debug_label.visible = not debug_label.visible
 		debug_label.text = debug_text
+
+
+## Endless mode: the track shows progress through the current level instead of the whole run.
+func set_endless(on: bool) -> void:
+	track.endless = on
+	track._dirty = true
+	track.queue_redraw()
 
 
 func show_stats(balls_left: int, distance: int) -> void:
@@ -250,6 +329,7 @@ class AmmoGauge extends Control:
 ## A thin track from start to finish with a marker for how far you have come.
 class JourneyTrack extends Control:
 	var distance := 0
+	var endless := false
 	var _geo := UiGeo.new()
 	var _mesh := ArrayMesh.new()
 	var _dirty := true
@@ -273,7 +353,8 @@ class JourneyTrack extends Control:
 		var y := size.y - 14.0
 		var x0 := pad
 		var x1 := size.x - pad
-		var p := clampf(float(distance) / Config.LEVEL_LENGTH, 0.0, 1.0)
+		var in_level := fposmod(float(distance), Config.LEVEL_LENGTH) if endless else float(distance)
+		var p := clampf(in_level / Config.LEVEL_LENGTH, 0.0, 1.0)
 		var xm := lerpf(x0, x1, p)
 		_geo.clear()
 		_geo.rect(Rect2(x0, y - 3.0, x1 - x0, 6.0), Color(1, 1, 1, 0.18))
@@ -281,6 +362,8 @@ class JourneyTrack extends Control:
 		_geo.disc(Vector2(x1, y), 8.0, Color(1.0, 0.85, 0.3, 0.9))   # the finish gate
 		_geo.diamond(Vector2(xm, y), 11.0, Hud.CREAM)
 		var txt := "%d / %d m" % [mini(distance, int(Config.LEVEL_LENGTH)), int(Config.LEVEL_LENGTH)]
+		if endless:
+			txt = "LEVEL %d   %d m" % [LevelModel.level_of(distance) + 1, distance]
 		_geo.outlined_text(txt, Vector2(size.x * 0.5, 2.0), 22.0, 3.0, Hud.CREAM, Color(0.03, 0.02, 0.1, 0.95), 1.6)
 		_geo.build(_mesh)
 
@@ -412,6 +495,125 @@ class ComboMeter extends Control:
 		_geo.rect(Rect2(x0, y, w, 7.0), Color(1, 1, 1, 0.16))
 		_geo.rect(Rect2(x0, y, w * clampf(frac, 0.0, 1.0), 7.0), col)
 		_geo.build(_mesh)
+
+
+## Lives: one diamond per life; the ones already spent stay as dim outlines. Hidden when there are no lives to show.
+class LivesMeter extends Control:
+	var lives := 0
+	var shown := false
+	var _geo := UiGeo.new()
+	var _mesh := ArrayMesh.new()
+
+	## Pass 0 to hide (campaign / lives off).
+	func set_lives(n: int) -> void:
+		if n == lives and shown == (n > 0 or shown):
+			return
+		lives = n
+		shown = shown or n > 0
+		queue_redraw()
+
+	## A heart (two lobes and a point), centred on c, about 2r wide.
+	func _heart(c: Vector2, r: float, col: Color) -> void:
+		_geo.disc(c + Vector2(-r * 0.5, -r * 0.25), r * 0.55, col)
+		_geo.disc(c + Vector2(r * 0.5, -r * 0.25), r * 0.55, col)
+		_geo.tri(c + Vector2(-r * 0.98, -r * 0.05), c + Vector2(r * 0.98, -r * 0.05), c + Vector2(0.0, r * 1.05), col)
+
+	func _draw() -> void:
+		if not shown:
+			return
+		_geo.clear()
+		var ol := Color(0.03, 0.02, 0.1, 0.95)
+		var col := Hud.CRIMSON if lives > 0 else Color(1, 1, 1, 0.3)
+		_heart(Vector2(size.x - 92.0, size.y * 0.5 + 1.0), 17.0, ol)   # outline
+		_heart(Vector2(size.x - 92.0, size.y * 0.5 + 1.0), 14.0, col)
+		_geo.outlined_text("X%d" % lives, Vector2(size.x - 4.0, size.y * 0.5 - 15.0), 30.0, 4.0, Hud.CREAM, ol, 1.8, 2)
+		_geo.build(_mesh)
+		draw_mesh(_mesh, null)
+
+
+## Streak meter: "STREAK 12  x2" with a bar filling toward the next ball-count step. Hidden at streak 0.
+class StreakMeter extends Control:
+	var streak := 0
+	var balls := 1
+	var to_next := 0
+	var _geo := UiGeo.new()
+	var _mesh := ArrayMesh.new()
+	var rebuilds := 0
+
+	func set_values(s: int, b: int, n: int) -> void:
+		if s != streak or b != balls or n != to_next:
+			streak = s
+			balls = b
+			to_next = n
+			queue_redraw()
+
+	func _draw() -> void:
+		if streak <= 0:
+			return
+		rebuilds += 1
+		var ol := Color(0.03, 0.02, 0.1, 0.95)
+		var col := Hud.CREAM if balls == 1 else Hud.TEAL
+		_geo.clear()
+		_geo.outlined_text("STREAK %d" % streak, Vector2(16.0, 2.0), 24.0, 3.2, col, ol, 1.6, 0)
+		if balls > 1:
+			_geo.outlined_text("X%d" % balls, Vector2(size.x - 14.0, 0.0), 30.0, 4.0, Hud.AMBER, ol, 1.8, 2)
+		var frac := 1.0
+		if to_next > 0:
+			var prev := 0
+			for t in Config.STREAK_TIERS:
+				if streak >= int(t):
+					prev = int(t)
+			var nxt := streak + to_next
+			frac = float(streak - prev) / float(nxt - prev)
+		_geo.rect(Rect2(16.0, 40.0, size.x - 32.0, 7.0), Color(1, 1, 1, 0.16))
+		_geo.rect(Rect2(16.0, 40.0, (size.x - 32.0) * clampf(frac, 0.0, 1.0), 7.0), col)
+		_geo.build(_mesh)
+		draw_mesh(_mesh, null)
+
+
+## Shield indicator: teal ring that drains as the shield's time runs out, blinks when nearly gone.
+class ShieldIndicator extends Control:
+	var label := "SHIELD"
+	var col := Hud.TEAL
+	var duration := Config.SHIELD_DURATION
+	var active := false
+	var frac := 0.0
+	var _t := 0.0
+	var _geo := UiGeo.new()
+	var _mesh := ArrayMesh.new()
+	var rebuilds := 0
+
+	func set_state(hits_left: int, time_left: float) -> void:
+		var on := hits_left > 0
+		var f := clampf(time_left / duration, 0.0, 1.0) if on else 0.0
+		if on != active or absf(f - frac) > 0.004:
+			active = on
+			frac = f
+			queue_redraw()
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if active and frac < 0.3:
+			queue_redraw()   # low-time blink
+
+	func _draw() -> void:
+		if not active:
+			return
+		rebuilds += 1
+		var alpha := 1.0
+		if frac < 0.3:
+			alpha = 0.55 + 0.45 * sin(_t * 12.0)
+		var col := self.col
+		col.a = alpha
+		var ol := Color(0.03, 0.02, 0.1, 0.95)
+		var c := Vector2(30.0, 28.0)
+		_geo.clear()
+		_geo.arc(c, 20.0, -PI * 0.5, PI * 1.5, 7.0, Color(1, 1, 1, 0.14), 40, 1.5, false)
+		_geo.arc(c, 20.0, -PI * 0.5, -PI * 0.5 + TAU * frac, 7.0, col, 40, 1.5, false)
+		_geo.disc(c, 8.0, Color(col.r, col.g, col.b, 0.35 * alpha))
+		_geo.outlined_text(label, Vector2(66.0, 12.0), 26.0, 3.4, col, ol, 1.6, 0)
+		_geo.build(_mesh)
+		draw_mesh(_mesh, null)
 
 
 ## Short-lived score popups, newest at the top, floating up and fading. One mesh for all of them.

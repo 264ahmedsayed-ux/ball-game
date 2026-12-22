@@ -30,6 +30,8 @@ var frag_style: StringName = &"frost"
 var frag_n := 5                         # fragments per axis (SLAB) / burst size basis (SPHERE)
 var tints := 1                          # number of tint variants (frost panes)
 var purpose := ""                       # one-line design intent (also checked by tests)
+var powerup: StringName = &""          # "rush" / "slow": shooting this collectible starts that timed power-up
+var extra := false                      # endless-mode obstacle that only appears on higher levels (see LevelModel.EXTRAS)
 
 
 func _init(p_id: StringName, props: Dictionary) -> void:

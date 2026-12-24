@@ -10,6 +10,10 @@ extends RefCounted
 const Planner := preload("res://scripts/generation/chunk_planner.gd")
 const PREFETCH_AT := 0.2        # start planning the next level this far (fraction) into the current one
 
+# Godot 4.3 is not safe when two threads run the planner at once (script errors, then a crash), so planning
+# is serialised here: whoever asks second waits.
+static var _plan_lock := Mutex.new()
+
 var field: ObstacleField
 var base_seed := 0
 var spawned := 0
@@ -35,7 +39,9 @@ static func level_seed(base: int, level: int) -> int:
 
 ## Plans one level (pure: same base seed + level always gives the same rooms).
 static func plan_level(base: int, level: int) -> Dictionary:
+	_plan_lock.lock()
 	var r: Dictionary = Planner.plan(level_seed(base, level), {})
+	_plan_lock.unlock()
 	if not r.get("ok", false):
 		return {"ok": false, "placed": []}
 	var placed: Array = (r.placed as Array).duplicate()

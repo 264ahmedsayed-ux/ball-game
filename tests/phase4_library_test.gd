@@ -203,7 +203,7 @@ func _test_fingerprint(chunks: Array) -> void:
 	_check(txt != "", "fingerprint file exists")
 	var want := {}
 	var version := -1
-	for line in txt.split("\n"):
+	for line in txt.replace("\r\n", "\n").split("\n"):   # Windows checkouts may use CRLF
 		if line.begins_with("# library_version"):
 			version = int(line.split(" ")[2])
 		elif line != "" and not line.begins_with("#"):

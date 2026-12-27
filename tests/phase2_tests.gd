@@ -338,7 +338,7 @@ func _test_audio_provenance() -> void:
 				unlisted.append(f)
 	check(foreign.is_empty(), "no unverified compressed audio in res://sounds: %s" % str(foreign))
 	check(unlisted.is_empty(), "every wav is listed in PROVENANCE.md: %s" % str(unlisted))
-	check(wavs >= 30, "synthesized sound set present (%d wavs)" % wavs)
+	check(wavs >= 30, "sound set present (%d wavs)" % wavs)
 	for removed in ["glass.ogg", "crystal.ogg", "throw.ogg"]:
 		check(not FileAccess.file_exists("res://sounds/" + removed), "%s stays out of the project" % removed)
 	var sfx_src := FileAccess.get_file_as_string("res://scripts/audio/sfx.gd")

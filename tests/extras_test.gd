@@ -25,18 +25,19 @@ func _ids_in(main: Node) -> Dictionary:
 
 
 func _run() -> void:
-	_check(ObstacleDefs.extras().size() == 5 and ObstacleDefs.all().size() == 9, "5 extras, the original 9 untouched (%d / %d)" % [ObstacleDefs.extras().size(), ObstacleDefs.all().size()])
-	_check(LevelModel.swap_archetype(&"resin_wall", 1, 0.55) == &"resin_wall" and LevelModel.swap_archetype(&"resin_wall", 2, 0.55) == &"windmill", "the chance to get an extra grows with every level")
+	_check(ObstacleDefs.extras().size() == 10 and ObstacleDefs.all().size() == 9, "10 extras, the original 9 untouched (%d / %d)" % [ObstacleDefs.extras().size(), ObstacleDefs.all().size()])
+	_check(LevelModel.swap_archetype(&"ember_mine", 2, 0.65) == &"ember_mine" and LevelModel.swap_archetype(&"ember_mine", 3, 0.65) == &"drift_mine", "the chance to get an extra grows with every level")
 	for d: ObstacleDef in ObstacleDefs.extras():
 		_check(d.purpose != "" and LevelModel.EXTRAS.has(d.id) and StrategyTuning.role_of(d.id) != &"other" and StrategyTuning.points_of(d.id) > 0, "%s is fully described (role, points, purpose, unlock)" % d.id)
 	# unlock by level
-	_check(LevelModel.swap_archetype(&"resin_wall", 0, 0.0) == &"resin_wall", "no windmill on level 1")
+	_check(LevelModel.swap_archetype(&"resin_wall", 0, 0.0) == &"hive" and LevelModel.swap_archetype(&"resin_wall", 0, 0.9) == &"resin_wall", "level 1: hives but no windmill")
 	_check(LevelModel.swap_archetype(&"resin_wall", 1, 0.0) == &"windmill" and LevelModel.swap_archetype(&"resin_wall", 1, 0.99) == &"resin_wall", "windmill from level 2, only sometimes")
 	_check(LevelModel.swap_archetype(&"ember_mine", 1, 0.0) == &"ember_mine" and LevelModel.swap_archetype(&"ember_mine", 2, 0.0) == &"drift_mine", "drifting mine from level 3")
 	_check(LevelModel.swap_archetype(&"slider_gate", 2, 0.0) == &"slider_gate" and LevelModel.swap_archetype(&"slider_gate", 3, 0.0) == &"shutter_gate", "shutter gate from level 4")
-	_check(LevelModel.swap_archetype(&"obsidian_slab", 3, 0.0) == &"obsidian_slab" and LevelModel.swap_archetype(&"obsidian_slab", 4, 0.0) == &"pulse_core", "pulse core from level 5")
-	_check(LevelModel.swap_archetype(&"brass_pendulum", 4, 0.0) == &"brass_pendulum" and LevelModel.swap_archetype(&"brass_pendulum", 5, 0.0) == &"heavy_pendulum", "heavy pendulum from level 6")
-	_check(LevelModel.swap_archetype(&"frost_pane", 9, 0.0) == &"frost_pane", "other obstacles are never replaced")
+	_check(LevelModel.swap_archetype(&"obsidian_slab", 3, 0.0) == &"crusher" and LevelModel.swap_archetype(&"obsidian_slab", 4, 0.0) == &"pulse_core", "pulse core from level 5")
+	_check(LevelModel.swap_archetype(&"brass_pendulum", 4, 0.0) == &"spring_bell" and LevelModel.swap_archetype(&"brass_pendulum", 5, 0.0) == &"heavy_pendulum", "heavy pendulum from level 6")
+	_check(LevelModel.swap_archetype(&"frost_pane", 9, 0.5) == &"frost_pane" and LevelModel.swap_archetype(&"prism_spinner", 9, 0.0) == &"prism_spinner", "most panes stay panes, spinners are never replaced")
+	_check(LevelModel.swap_archetype(&"resin_wall", 20, 0.1) == &"windmill" and LevelModel.swap_archetype(&"resin_wall", 20, 0.9) == &"hive", "extras of the same original share it on high levels")
 
 	# the real game, rooms mode: fly to the end of level 6 with harmless obstacles and see what got built
 	var main: Node = load("res://main.tscn").instantiate()

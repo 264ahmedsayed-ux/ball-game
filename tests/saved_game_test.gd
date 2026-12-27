@@ -40,6 +40,7 @@ func _run() -> void:
 	a.balls_left = 17
 	a.lives.lives = 2
 	a.strategy.points = 450
+	a.ad_continues = 1
 	a.pause_game()
 	var dist: float = -a.cam.position.z
 	var seed_: int = a.run_seed
@@ -54,6 +55,7 @@ func _run() -> void:
 	_check(b.state == b.State.PAUSED and b.get_tree().paused, "next launch comes back paused")
 	_check(is_equal_approx(-b.cam.position.z, dist) and b.run_seed == seed_, "same place and same seed (%.0f m)" % dist)
 	_check(b.balls_left == 17 and b.lives.lives == 2 and b.strategy.points == 450, "same sparks, lives and points")
+	_check(b.ad_continues == 1, "closing the game does not give the used ad back")
 	var labels: Array = []
 	for x in b.menus.buttons_box.get_children():
 		labels.append(x.text)

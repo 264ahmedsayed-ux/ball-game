@@ -49,7 +49,7 @@ func _run() -> void:
 	_check(m.slow_left == Config.POWERUP_DURATION, "picking SLOW TIME again restarts its timer")
 
 	# --- data
-	_check(ObstacleDefs.powerups().size() == 2 and ObstacleDefs.all().size() == 9 and ObstacleDefs.extras().size() == 5, "two crystals, the original 9 and the 5 extras are separate sets")
+	_check(ObstacleDefs.powerups().size() == 2 and ObstacleDefs.all().size() == 9 and ObstacleDefs.extras().size() == 10, "two crystals, the original 9 and the 10 extras are separate sets")
 	_check(LevelModel.swap_powerup(&"seed_pod", 0.0) == &"rush_crystal" and LevelModel.swap_powerup(&"seed_pod", Config.POWERUP_CHANCE + 0.001) == &"slow_crystal" and LevelModel.swap_powerup(&"seed_pod", 0.5) == &"seed_pod" and LevelModel.swap_powerup(&"frost_pane", 0.0) == &"frost_pane", "only some seed pods turn into crystals")
 
 	# --- not a menu mode

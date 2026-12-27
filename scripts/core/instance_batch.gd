@@ -36,6 +36,17 @@ func setup(mesh: Mesh, mat: Material, cap: int, colors := false, custom := false
 	_handle_of.resize(cap)
 
 
+## Casts shadows through an invisible twin that draws the same instances with `mat`, for batches whose
+## own material is transparent.
+func add_shadow_twin(mat: Material) -> void:
+	var twin := MultiMeshInstance3D.new()
+	twin.multimesh = multimesh
+	twin.material_override = mat
+	twin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	twin.custom_aabb = custom_aabb
+	add_child(twin)
+
+
 ## Returns a handle, or -1 if the batch is full.
 func alloc() -> int:
 	if count >= capacity:

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Endless mode in the real game: levels count up, the world keeps streaming with no finish gate, the
-## palette changes per level, the campaign (endless = false) is untouched, and every music tier loads.
+## palette changes per level, the campaign (endless = false) is untouched, and the music shuffle works.
 ## Run: Godot --headless --path . -s tests/endless_test.gd
 var failed := 0
 var passed := 0
@@ -65,7 +65,7 @@ func _run() -> void:
 	_check(not main.world.finish_spawned and main.world.finish_gate == null, "no finish gate in endless mode")
 	_check(main.world.next_obstacle_z < -L, "obstacle rows keep streaming past 500 m (%.0f)" % main.world.next_obstacle_z)
 	_check(top_seen <= LevelModel.max_speed(2) + 0.01, "speed stays under the level cap (%.1f <= %.1f)" % [top_seen, LevelModel.max_speed(2)])
-	_check(top_seen > Config.MAX_SPEED - 2.0, "speed keeps climbing in later levels (%.1f)" % top_seen)
+	_check(top_seen > LevelModel.max_speed(1), "speed keeps climbing in later levels (%.1f)" % top_seen)
 
 	main.balls_left = 10
 	main.score = int(3.1 * L)
@@ -96,19 +96,44 @@ func _run() -> void:
 	await process_frame
 	EnvironmentArt.endless = false
 
-	# --- music: every tier loads and loops
-	for tier in Config.MUSIC_LEVELS:
-		var path := "res://music/music_%d.wav" % tier
-		var s := load(path) as AudioStreamWAV if ResourceLoader.exists(path) else null
-		var want := 4.0 * 4.0 * 60.0 / LevelModel.bpm(tier)   # 4 bars of 4 beats
-		_check(s != null and absf(s.get_length() - want) < 0.05, "music tier %d is a %.1f s loop at %d BPM" % [tier, want, LevelModel.bpm(tier)])
+	# --- music: every track loads, and the shuffle plays them all before repeating
+	for file in Music.TRACKS:
+		var path: String = "res://music/" + file
+		var s: AudioStream = load(path) if ResourceLoader.exists(path) else null
+		_check(s != null and s.get_length() >= Music.TRACKS[file][1] - 0.1, "%s loads and reaches its end point" % file)
+	Music._bag.clear()
+	Music._last = ""
 	var m := Music.new()
 	root.add_child(m)
-	await process_frame
-	m.play_level(0)
-	m.play_level(3)
-	_check(m._tier == 3, "music cross-fades to the new tier")
+	var order: Array[String] = []
+	for i in Music.TRACKS.size() * 20:
+		order.append(m._draw())
+	var full := true
+	var repeat := false
+	for i in order.size():
+		if i > 0 and order[i] == order[i - 1]:
+			repeat = true
+		if i % Music.TRACKS.size() == 0:
+			var seen := {}
+			for f in order.slice(i, i + Music.TRACKS.size()):
+				seen[f] = true
+			full = full and seen.size() == Music.TRACKS.size()
+	_check(full, "each round of the shuffle plays all %d tracks" % Music.TRACKS.size())
+	_check(not repeat, "no track plays twice in a row")
+	_check(order.slice(0, 8) != order.slice(8, 16) or order.slice(8, 16) != order.slice(16, 24), "rounds are shuffled differently")
+	m.start()
+	var first := m.current
+	_check(first != "" and m._players[m._front].playing, "music starts with a random track")
+	m.start()
+	_check(m.current == first, "starting again keeps the playing track")
+	m._players[m._front].seek(Music.TRACKS[first][1] - 0.2)
+	for i in 120:
+		await process_frame
+		if m.current != first:
+			break
+	_check(m.current != first and m._players[m._front].playing, "the end of a track leads into another one")
 	m.stop()
+	_check(m.current == "", "music stops")
 	m.queue_free()
 
 	print("ENDLESS %s: %d checks passed, %d failed" % ["PASS" if failed == 0 else "FAIL", passed, failed])

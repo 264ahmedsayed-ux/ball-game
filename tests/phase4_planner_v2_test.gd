@@ -55,6 +55,27 @@ func _initialize() -> void:
 	quit(1 if bad > 0 else 0)
 
 
+## Deep equality by value. The two libraries write whole numbers differently (6.0 / 6), which JSON text keeps apart.
+func _same(a: Variant, b: Variant) -> bool:
+	if a is Dictionary and b is Dictionary:
+		if a.size() != b.size():
+			return false
+		for k in a:
+			if not b.has(k) or not _same(a[k], b[k]):
+				return false
+		return true
+	if a is Array and b is Array:
+		if a.size() != b.size():
+			return false
+		for i in a.size():
+			if not _same(a[i], b[i]):
+				return false
+		return true
+	if (a is int or a is float) and (b is int or b is float):
+		return float(a) == float(b)
+	return typeof(a) == typeof(b) and a == b
+
+
 func _candidate_tests() -> void:
 	print("-- ember v2 candidate")
 	_t(Cand.CANDIDATE_VERSION == 2 and Cand.all().size() == 25 and Cand.CHUNK_COUNT == 25, "candidate has 25 chunks")
@@ -67,13 +88,13 @@ func _candidate_tests() -> void:
 		_t(vv.ok and V.errors(vv.issues).is_empty(), "candidate chunk %s validates" % c.id)
 		if not v1.has(c.id):
 			changed.append(c.id + " (new)")
-		elif JSON.stringify(v1[c.id]) != JSON.stringify(c):
+		elif not _same(v1[c.id], c):
 			changed.append(c.id)
 	changed.sort()
 	_t(changed == ["ember_split_walls", "ember_stagger_walls (new)"], "only the two approved Ember changes differ from Version 1 (%s)" % str(changed))
 	var sw: Dictionary = Cand.get_chunk("ember_split_walls")
 	_t(sw.obstacles.size() == Lib.get_chunk("ember_split_walls").obstacles.size() + 1 and sw.declared.required_shots == 3 and sw.declared.base_points == 130, "split_walls +1 mandatory pane")
-	_t(JSON.stringify(Cand.get_chunk("slider_gate_pair")) == JSON.stringify(Lib.get_chunk("slider_gate_pair")), "slider_gate_pair unchanged")
+	_t(_same(Cand.get_chunk("slider_gate_pair"), Lib.get_chunk("slider_gate_pair")), "slider_gate_pair unchanged")
 	_t(Lib.LIBRARY_VERSION == 1 and Lib.all().size() == 24 and P.pool().size() == 24 and P.pool().filter(func(n): return n.id == "ember_stagger_walls").is_empty(), "Version 1 library and default pool are untouched")
 	_t(P.candidate_pool().size() == 25, "candidate pool has 25 chunks")
 	var distinct := {}

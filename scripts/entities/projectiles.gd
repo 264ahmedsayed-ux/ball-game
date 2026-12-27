@@ -19,12 +19,16 @@ const START_DIST := 0.6
 ## visible from the first frame instead of being foreshortened straight down the view ray.
 const VISUAL_DROP := Vector3(0.0, -0.9, 0.0)
 const VISUAL_SETTLE := 5.0
+const RICOCHET_KEEP := 0.92      # speed kept when bouncing off a mirror
+const MAX_RICOCHETS := 4
+const PULL_MAX_SPEED := 60.0     # a gravity well cannot sling a ball faster than this
 
 var field: ObstacleField
 var assets: GameAssets
 var rng: RandomNumberGenerator
 var balls: Array = []     # {h, pos, vel, life}
 var batch: InstanceBatch  # the glowing cores (one MultiMesh)
+var _wells: Array[Obstacle] = []
 var spark: EmberSpark     # comet trails, embers and the warm light
 
 
@@ -90,7 +94,7 @@ static func aim_depth(f: ObstacleField, origin: Vector3, dir: Vector3, out: Arra
 	var best_o: Obstacle = null
 	if f != null and dir.z < -0.01:
 		var reach := Config.BALL_RANGE + 4.0
-		for o in f.between(origin.z - 1.0, origin.z - reach, 1.0):
+		for o in f.between(origin.z - 1.0, origin.z - reach, ObstacleField.REACH):
 			var t := INF
 			if o.def.shape == ObstacleDef.Shape.SLAB:
 				t = (o.z - origin.z) / dir.z
@@ -99,7 +103,7 @@ static func aim_depth(f: ObstacleField, origin: Vector3, dir: Vector3, out: Arra
 					if not o.touches_point(q.x, q.y, Config.BALL_R + Config.AIM_FORGIVE):
 						t = INF
 			else:
-				var c := Vector3(o.pos.x, o.pos.y, o.z)
+				var c := Vector3(o.pos.x, o.pos.y, o.z_now())
 				var tc := (c - origin).dot(dir)
 				if tc >= 1.0 and (origin + dir * tc).distance_to(c) < o.current_radius() + Config.BALL_R + Config.AIM_FORGIVE:
 					t = tc
@@ -140,7 +144,34 @@ func fire(cam: Camera3D, screen_pos: Vector2) -> Dictionary:
 	return b
 
 
+## Speed change a gravity well gives a ball at `p` in `dt` seconds: strongest at the centre, zero at its rim.
+static func well_pull(o: Obstacle, p: Vector3, dt: float) -> Vector3:
+	var to := Vector3(o.pos.x, o.pos.y, o.z_now()) - p
+	var d := to.length()
+	if d < 0.05 or d >= o.def.pull_radius:
+		return Vector3.ZERO
+	return to / d * o.def.pull * (1.0 - d / o.def.pull_radius) * dt
+
+
+## Where a ball moving p0 -> p1 first touches the obstacle's sphere, as the outward surface normal.
+static func contact_normal(o: Obstacle, p0: Vector3, p1: Vector3, r: float) -> Vector3:
+	var c := Vector3(o.pos.x, o.pos.y, o.z_now())
+	var f := p0 - c
+	var d := p1 - p0
+	var a := d.length_squared()
+	var b := f.dot(d)
+	var disc := b * b - a * (f.length_squared() - r * r)
+	var t := clampf((-b - sqrt(disc)) / a, 0.0, 1.0) if a > 0.000001 and disc >= 0.0 else 0.0
+	var n := f + d * t
+	return n.normalized() if n.length() > 0.001 else Vector3.BACK
+
+
 func step(delta: float, cam: Camera3D) -> void:
+	_wells.clear()
+	if not balls.is_empty():
+		for o in field.between(cam.position.z, cam.position.z - Config.BALL_RANGE, 5.0):
+			if o.def.pull > 0.0:
+				_wells.append(o)
 	var ball_r := Config.BALL_R
 	var half_w := Config.TUNNEL_W / 2.0 - ball_r
 	var half_h := Config.TUNNEL_H / 2.0 - ball_r
@@ -149,6 +180,9 @@ func step(delta: float, cam: Camera3D) -> void:
 		var b: Dictionary = balls[i]
 		var p0: Vector3 = b.pos
 		var vel: Vector3 = b.vel
+		for w in _wells:
+			if w.h_main >= 0:
+				vel = (vel + well_pull(w, p0 + vel * delta * 0.5, delta)).limit_length(PULL_MAX_SPEED)
 		# gravity + air drag, integrated exactly -> the same arc at any frame rate
 		var p1 := flight_pos(p0, vel, delta)
 		vel = flight_vel(vel, delta)
@@ -171,8 +205,8 @@ func step(delta: float, cam: Camera3D) -> void:
 			p1.y = half_h
 
 		var spent := false
-		# margin 1.0 covers the largest sphere radius, so spheres are not missed by the range query
-		for o in field.between(p0.z, p1.z, 1.0):
+		# `between` wants the larger z first; a ball that ricocheted may be flying back towards the camera
+		for o in field.between(maxf(p0.z, p1.z), minf(p0.z, p1.z), ObstacleField.REACH):
 			if o.h_main < 0:
 				continue   # removed earlier in this step (e.g. by a mine blast): nothing left to hit
 			var hit_pos := Vector3.ZERO
@@ -193,6 +227,14 @@ func step(delta: float, cam: Camera3D) -> void:
 			last_hit_id = b.id
 			obstacle_hit.emit(o, vel, hit_pos)
 			spark.impact(hit_pos, _impact_tint(o), 1.0 if o.hp > 0 else 0.8)
+			if o.def.ricochet and b.get("ricochets", 0) < MAX_RICOCHETS:
+				b.ricochets = b.get("ricochets", 0) + 1
+				var reach := o.current_radius() + ball_r
+				var n := contact_normal(o, p0, p1, reach)
+				if vel.dot(n) < 0.0:
+					vel = vel.bounce(n) * RICOCHET_KEEP
+				p1 = Vector3(o.pos.x, o.pos.y, o.z_now()) + n * (reach + 0.02)
+				break
 			if o.hp > 0 or o.def.shape == ObstacleDef.Shape.SPHERE:
 				# Damaged-but-standing obstacles and round ones stop the ball.
 				spent = true
@@ -211,7 +253,7 @@ func step(delta: float, cam: Camera3D) -> void:
 		spark.update_ball(b, delta, vis_pos)
 		b.life -= delta
 		var ahead := cam.position.z - p1.z
-		if spent or b.life <= 0.0 or ahead > Config.BALL_RANGE or vel.length() < Config.MIN_BALL_SPEED:
+		if spent or b.life <= 0.0 or ahead > Config.BALL_RANGE or ahead < -2.0 or vel.length() < Config.MIN_BALL_SPEED:
 			balls.remove_at(i)
 			spark.detach(b)
 			batch.release(b.h)
@@ -227,4 +269,5 @@ func _impact_tint(o: Obstacle) -> Color:
 		&"obsidian": return Color(1.0, 0.4, 0.1)
 		&"brass": return Color(1.0, 0.82, 0.35)
 		&"resin": return Color(1.0, 0.6, 0.15)
+		&"prism", &"bloom": return Color(0.8, 0.65, 1.0)
 	return Color(1.0, 0.55, 0.15)

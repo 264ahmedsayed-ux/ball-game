@@ -25,8 +25,8 @@ var state := State.MENU
 ## Endless mode: no finish gate, a new level every Config.LEVEL_LENGTH metres (new colours, faster, denser,
 ## higher-tempo music). Tests that need the original single 500 m level set this to false before add_child.
 var endless := true
-## Endless mode lives (see LivesModel). Off = the first time you run dry the run ends, as in the campaign.
-var lives_on := true
+## Endless mode lives (see LivesModel). Off (the game as shipped): running out of sparks ends the run.
+var lives_on := false
 ## Endless mode: hand-built rooms per level (the chunk planner) instead of random rows.
 var rooms := true
 ## Mirrors Config.TEST_HARMLESS_OBSTACLES; tests that check crash rules set this to false.
@@ -57,6 +57,13 @@ var _volley_of := {}                  # spark id -> volley id (one volley = the 
 var _volleys := {}                    # volley id -> {pending, hit, missed}
 var _next_volley := 1
 var lives := LivesModel.new()         # endless mode: running out of sparks costs a life
+var ads: RewardedAds                  # game over: watch an ad for one more life (tests set a fake before add_child)
+var ad_continues := 0                 # reward ads used in this run (see Config.MAX_AD_CONTINUES)
+var _ad_open := false
+var _after_ad: StringName = &""       # what the player chose at game over; done when the full-screen ad closes
+var coach: Coach                      # in-game lessons for new players
+var lessons_on := false               # real play turns it on; tests set it themselves
+var _over_lines: Array = []
 var shield := ShieldModel.new()       # absorbs one crash; granted when the combo reaches SHIELD_COMBO_MULT
 var _debug_timer := 0.0
 
@@ -73,6 +80,7 @@ var fx: Fx
 var environment: Environment
 var _announced_zone := -1
 var projectiles: Projectiles
+var loop: Hyperloop            # endless mode only (null in the campaign)
 var hud: Hud
 var menus: MenuLayer
 var light: DirectionalLight3D
@@ -148,6 +156,11 @@ func _ready() -> void:
 	projectiles.obstacle_hit.connect(_on_ball_hit_obstacle)
 	projectiles.spark_finished.connect(_on_spark_finished)
 
+	if endless:
+		loop = Hyperloop.new()
+		add_child(loop)
+		loop.setup(field, assets, fx, run_seed)
+
 	hud = Hud.new()
 	add_child(hud)
 	hud.set_endless(endless)
@@ -158,10 +171,23 @@ func _ready() -> void:
 	add_child(menus)
 	menus.action.connect(_on_menu_action)
 
+	var real_play := fixed_seed < 0 and not autostart   # tests get no ads and no lessons
+	lessons_on = lessons_on or real_play
+	coach = Coach.new(self)
+	add_child(coach)
+
+	if ads == null:
+		ads = AdmobAds.new() if real_play and AdmobAds.available() else RewardedAds.new()
+	add_child(ads)
+	ads.ready_changed.connect(_on_ad_ready_changed)
+	ads.finished.connect(_on_ad_finished)
+	ads.break_ad_closed.connect(_on_break_ad_closed)
+
 	if not saved.is_empty():
 		start_distance = float(saved.distance)
 	if start_distance > 0.0:
 		_apply_start_distance()
+	_play_intro()
 	# Show the first rows behind the menu, then wait for Play (or start at once).
 	world.update(cam.position.z, 0.0, 0.0)
 	if skip_menu or autostart:
@@ -175,12 +201,21 @@ func _ready() -> void:
 		menus.show_menu(&"main")
 
 
+## The logo animation, once per launch and only in real play (never in tests or after a restart).
+func _play_intro() -> void:
+	if not persist_run or StartupIntro.shown:
+		return
+	StartupIntro.shown = true
+	add_child(StartupIntro.new(sfx))
+
+
 ## Back to the pause the player left: same seed, same place, same sparks / lives / points, game paused.
 func _restore_saved(saved: Dictionary) -> void:
 	start_distance = 0.0
 	balls_left = int(saved.balls)
 	lives.lives = int(saved.lives)
 	strategy.points = int(saved.points)
+	ad_continues = int(saved.get("ad_continues", 0))   # older saves do not have it
 	hud.set_lives(lives.lives if (endless and lives_on) else 0)
 	_resumed_from_save = true
 	state = State.PAUSED
@@ -193,7 +228,7 @@ func _save_run() -> void:
 		return
 	_record_run()   # a run you leave (pause / close) still counts for the records
 	SavedGame.save({"seed": run_seed, "distance": -cam.position.z, "balls": balls_left, "lives": lives.lives,
-		"points": strategy.points})
+		"points": strategy.points, "ad_continues": ad_continues})
 
 
 ## Continue from a checkpoint: put the camera there and make every streaming system start from that distance.
@@ -221,6 +256,8 @@ func _apply_settings() -> void:
 	var q := GameSettings.quality
 	if light != null:
 		light.shadow_enabled = q == GameSettings.Quality.HIGH and not OS.has_feature("mobile")
+		if world != null:
+			world.set_shadows(light.shadow_enabled)
 	if environment != null:
 		environment.glow_enabled = q != GameSettings.Quality.LOW
 	get_viewport().scaling_3d_scale = GameSettings.RENDER_SCALE[q]
@@ -233,6 +270,7 @@ func _install_sky() -> void:
 	environment.sky = sky
 	environment.background_mode = Environment.BG_SKY
 	world.env_art.bind(environment, light)
+	world.set_shadows(light.shadow_enabled)
 
 
 func _setup_environment() -> void:
@@ -262,7 +300,9 @@ func _setup_environment() -> void:
 	# Real-time shadows are the single costliest effect here; skip them on phones/tablets.
 	light.shadow_enabled = not OS.has_feature("mobile")
 	light.shadow_blur = 1.5
-	light.directional_shadow_max_distance = 45.0
+	# One shadow map for the whole lane: a single extra pass, sharp enough at this distance.
+	light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	light.directional_shadow_max_distance = 60.0
 	add_child(light)
 	_apply_settings()
 
@@ -312,14 +352,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if state != State.PLAYING or hud.blocks(pos):
 		return
-	hud.show_tap(pos)
+	if coach.lesson != &"":
+		if coach.blocks(pos):
+			return
+		hud.show_tap(pos)
+		pos = coach.tap(pos)
+		if pos == Vector2.INF:
+			return
+	else:
+		hud.show_tap(pos)
 	_fire(pos)
 
 
 func _fire(screen_pos: Vector2) -> void:
 	if max_ammo:
 		balls_left = Config.MAX_AMMO
-	if balls_left <= 0:
+	if balls_left <= 0 or (loop != null and loop.inside(cam.position.z)):
 		return
 	if not (max_ammo or powerups.rush_on()):   # RUSH: unlimited sparks
 		balls_left -= 1   # a tap costs ONE spark however many balls fly
@@ -346,6 +394,9 @@ func _fire(screen_pos: Vector2) -> void:
 func _process(delta: float) -> void:
 	# A long hitch (alt-tab, GC, thermal throttle) must not teleport the camera or balls.
 	delta = minf(delta, MAX_DELTA)
+	if state == State.PLAYING and lessons_on and not (loop != null and loop.inside(cam.position.z)) and coach.update(delta):
+		fx.step(delta)
+		return   # a lesson is on screen: the run stands still, power-up timers too
 	powerups.tick(delta)   # power-up timers run in real time
 	if powerups.slow_on():
 		delta *= Config.SLOW_TIME_SCALE   # SLOW TIME power-up: every system sees slower time
@@ -367,8 +418,15 @@ func _process(delta: float) -> void:
 		speed = minf(LevelModel.max_speed(level), Config.ENDLESS_BASE_SPEED + score * Config.ENDLESS_SPEED_RAMP) * speed_mul
 	else:
 		speed = minf(Config.MAX_SPEED, Config.BASE_SPEED + score * 0.02) * speed_mul
+	var riding := loop != null and loop.inside(cam.position.z)
+	if riding:
+		speed = lerpf(speed, Hyperloop.TOP_SPEED, loop.boost(cam.position.z))
 	cam.position.z -= speed * delta
-	travelled += speed * delta
+	if riding:
+		cam.position.z = maxf(cam.position.z, loop.exit_z() - 0.5)   # a long frame must not overshoot the exit
+	else:
+		travelled += speed * delta   # the ride does not count as idle flight for the combo
+	_update_loop(delta)
 	score = int(-cam.position.z)
 
 	if endless:
@@ -385,7 +443,8 @@ func _process(delta: float) -> void:
 	if powerups.slow_on() != _slow_music:
 		_slow_music = powerups.slow_on()
 		music.set_pitch(Config.SLOW_MUSIC_PITCH if _slow_music else 1.0)
-	_check_camera_hits(prev_z)
+	if loop == null or not loop.off_lane(cam.position.z):
+		_check_camera_hits(prev_z)
 	projectiles.step(delta, cam)
 	world.update(cam.position.z, delta, t_total)
 	if world.env_art.current_zone != _announced_zone and state == State.PLAYING:
@@ -398,7 +457,7 @@ func _process(delta: float) -> void:
 
 	if not endless and -cam.position.z >= Config.LEVEL_LENGTH:
 		_win()
-	elif balls_left <= 0 and projectiles.is_empty():
+	elif balls_left <= 0 and projectiles.is_empty() and not riding:
 		_out_of_sparks()
 
 
@@ -407,6 +466,8 @@ func _update_camera_feel(delta: float) -> void:
 	var k := clampf((speed - Config.BASE_SPEED) / (Config.MAX_SPEED - Config.BASE_SPEED), 0.0, 1.0)
 	var live := 1.0 if state == State.PLAYING else 0.0
 	var target_fov := BASE_HFOV + 10.0 * k + 6.0 * (1.0 - speed_mul)
+	if loop != null:
+		target_fov += 22.0 * loop.boost(cam.position.z)
 	cam.fov = lerpf(cam.fov, target_fov, minf(delta * 4.0, 1.0))
 	trauma = maxf(0.0, trauma - delta * 1.4)
 	var shake := trauma * trauma
@@ -415,6 +476,23 @@ func _update_camera_feel(delta: float) -> void:
 	cam.h_offset = sway + rng.randf_range(-1.0, 1.0) * 0.35 * shake
 	cam.v_offset = bob + rng.randf_range(-1.0, 1.0) * 0.35 * shake
 	cam.rotation.z = sin(travelled * 0.37) * 0.012 * live + rng.randf_range(-1.0, 1.0) * 0.06 * shake
+
+
+## Hyperloop: places gates, moves the camera over to the tube and back, pays out the ride's sparks.
+func _update_loop(delta: float) -> void:
+	if loop == null:
+		return
+	var z := cam.position.z
+	loop.update(z, delta)
+	cam.position.x = loop.camera_x(z)
+	if loop.level >= 0 and not loop.announced and z - loop.gate_z < 80.0:
+		loop.announced = true
+		hud.popup("HYPERLOOP %s - SHOOT IT" % ("RIGHT" if loop.side > 0.0 else "LEFT"), Hud.TEAL)
+	var n := loop.take_sparks(z)
+	if n > 0:
+		balls_left += n
+		strategy.on_ammo_reward(n)
+		hud.flash("+%d" % n)
 
 
 ## Flying into an obstacle costs ammo and speed and smashes it.
@@ -459,6 +537,7 @@ func _on_ball_hit_obstacle(o: Obstacle, impulse: Vector3, hit_pos: Vector3) -> v
 	if not field.hit(o, hit_pos):
 		# Damaged but standing: chips fly, the crack pattern grows (visual damage state).
 		fragments.chip(o, impulse, hit_pos)
+		o.kick(impulse, hit_pos)
 		trauma = minf(1.0, trauma + 0.08)
 		return
 	var d := o.def
@@ -470,7 +549,16 @@ func _on_ball_hit_obstacle(o: Obstacle, impulse: Vector3, hit_pos: Vector3) -> v
 		hud.flash("+%d" % d.reward_ammo)
 	_score_destroyed(o, sid)
 	fragments.shatter(o, impulse, hit_pos)
+	if d.split_n > 0:
+		field.split(o, impulse)
 	field.remove(o)
+	if d.id == &"loop_switch" and loop != null:
+		if loop.try_open(cam.position.z):
+			hud.popup("HYPERLOOP OPEN", Hud.TEAL)
+			sfx.play(sfx.snd_combo_up, 0.0, 0.7)
+			trauma = minf(1.0, trauma + 0.3)
+		else:
+			hud.popup("TOO LATE", Hud.CREAM)
 	if d.category != ObstacleDef.Category.COLLECTIBLE:
 		trauma = minf(1.0, trauma + 0.12)
 
@@ -541,10 +629,10 @@ func _check_checkpoint() -> void:
 
 func _start_music() -> void:
 	music.set_pitch(Config.SLOW_MUSIC_PITCH if powerups.slow_on() else 1.0)
-	music.play_level(level if endless else 0)
+	music.start()
 
 
-## Endless mode: crossing a level boundary refills a few sparks and switches to the next tempo/colour tier.
+## Endless mode: crossing a level boundary refills a few sparks and switches to the next colour tier.
 ## (Palette, speed cap and row density follow `level` by themselves; see LevelModel.)
 func _check_level_up() -> void:
 	var now := LevelModel.level_of(score)
@@ -555,7 +643,6 @@ func _check_level_up() -> void:
 	hud.popup("LEVEL %d  +%d SPARKS" % [level + 1, Config.LEVEL_UP_SPARKS], Hud.AMBER)
 	sfx.play(sfx.snd_combo_up, -3.0)
 	trauma = minf(1.0, trauma + 0.35)
-	music.play_level(level)
 
 
 func _on_spark_finished(sid: int) -> void:
@@ -638,27 +725,46 @@ func resume_game() -> void:
 
 
 func _on_menu_action(act: StringName) -> void:
+	if _ad_open:
+		return   # the ad covers the menu: ignore taps until it closes
+	if state == State.OVER and act in [&"restart", &"menu"] and ads.break_ad_ready():
+		_ad_open = true
+		_after_ad = act
+		ads.show_break_ad()   # a full-screen ad after every game; without a loaded one the game just goes on
+		return
+	menus.offer_privacy = ads.has_privacy_options()
 	match act:
+		&"ad_privacy":
+			ads.show_privacy_options()
+		&"watch_ad":
+			if _can_offer_ad():
+				_ad_open = true
+				ads.show_ad()
 		&"play":
 			menus.hide_menu()
 			state = State.PLAYING
 			_start_music()
+		&"howto":   # the lessons are given in the run, so go there: start, resume or restart it
+			GameSettings.forget_lessons()
+			lessons_on = true
+			match state:
+				State.MENU: _on_menu_action(&"play")
+				State.PAUSED: resume_game()
+				State.OVER: _on_menu_action(&"restart")
 		&"resume":
 			resume_game()
 		&"restart":
-			SavedGame.clear()
-			start_distance = 0.0
-			_reload(true)
+			_leave_run(true)
 		&"menu":
-			SavedGame.clear()
-			start_distance = 0.0
-			_reload(false)
+			_leave_run(false)
 		&"quit":
 			get_tree().quit()
 		&"settings":
-			if menus.kind != &"settings":
+			if menus.kind != &"settings" and menus.kind != &"licences":
 				menus.return_kind = menus.kind
 			menus.show_menu(&"settings")
+		&"licences":
+			menus.show_menu(&"licences")
 		&"set_sound":
 			GameSettings.toggle_mute()
 			_apply_settings()
@@ -669,6 +775,13 @@ func _on_menu_action(act: StringName) -> void:
 			menus.show_menu(&"settings")
 		&"settings_back":
 			menus.show_menu(menus.return_kind)
+
+
+## Forgets this run and starts a new one, or goes to the main menu.
+func _leave_run(again: bool) -> void:
+	SavedGame.clear()
+	start_distance = 0.0
+	_reload(again)
 
 
 func _reload(skip: bool) -> void:
@@ -695,17 +808,65 @@ func _notification(what: int) -> void:
 ## Out of sparks: with lives left you lose one, get a fresh set of sparks and a short shield, and fly on.
 func _out_of_sparks() -> void:
 	if not (endless and lives_on) or not lives.lose():
-		hud.set_lives(lives.lives)
+		if endless and lives_on:
+			hud.set_lives(lives.lives)
 		_end_game()
 		return
-	balls_left = Config.START_BALLS
-	shield.activate()
-	shield.time_left = Config.LIFE_GRACE_SHIELD
+	_refill_for_new_life()
 	_streak_changed(streak.on_crash())
 	trauma = 1.0
 	sfx.play(sfx.snd_crash, -2.0)
 	hud.set_lives(lives.lives)
 	hud.popup("LIFE LOST  -  %d LEFT" % lives.lives, Hud.CRIMSON)
+
+
+func _refill_for_new_life() -> void:
+	balls_left = Config.START_BALLS
+	shield.activate()
+	shield.time_left = Config.LIFE_GRACE_SHIELD
+
+
+## The reward ad is offered at game over, Config.MAX_AD_CONTINUES times per run, as long as one is loaded.
+func _can_offer_ad() -> bool:
+	return state == State.OVER and endless and (not lives_on or lives.is_out()) \
+		and ad_continues < Config.MAX_AD_CONTINUES and ads.is_ready()
+
+
+func _show_over_menu() -> void:
+	menus.offer_ad = _can_offer_ad()
+	menus.show_menu(&"over", _over_lines)
+
+
+func _on_ad_ready_changed() -> void:
+	if state == State.OVER and menus.kind == &"over" and not _ad_open and menus.offer_ad != _can_offer_ad():
+		_show_over_menu()
+
+
+func _on_break_ad_closed() -> void:
+	if _after_ad == &"":
+		return
+	var act := _after_ad
+	_after_ad = &""
+	_leave_run(act == &"restart")   # not through the menu action: that would show the next ad
+
+
+## Watched to the end: the same run goes on with fresh sparks (and one life, with lives on). Closed early or failed: back to the game-over screen.
+func _on_ad_finished(earned: bool) -> void:
+	if not _ad_open:
+		return
+	_ad_open = false
+	if not earned:
+		_show_over_menu()
+		return
+	ad_continues += 1
+	if lives_on:
+		lives.add()
+		hud.set_lives(lives.lives)
+	_refill_for_new_life()
+	menus.hide_menu()
+	state = State.PLAYING
+	_start_music()
+	hud.popup("+%d SPARKS" % Config.START_BALLS, Hud.TEAL)
 
 
 func _end_game() -> void:
@@ -717,7 +878,8 @@ func _end_game() -> void:
 	hud.flash("")
 	sfx.play(sfx.snd_over)
 	var res := strategy.finish_run(false, balls_left, Config.START_BALLS)
-	menus.show_menu(&"over", ["Reached " + _distance_text()] + _record_lines(rec) + _summary_lines(res))
+	_over_lines = ["Reached " + _distance_text()] + _record_lines(rec) + _summary_lines(res)
+	_show_over_menu()
 
 
 ## Saves the highest record (longest distance, most points) when this is real play. {} for test runs.

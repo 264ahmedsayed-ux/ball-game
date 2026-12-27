@@ -19,9 +19,16 @@ __pycache__/
 *.keystore
 *.jks
 export_presets.cfg
+!/ci/export_presets.cfg
 
 # OS / editor
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+
+# Godot Android build template (reinstall: Project > Install Android Build Template)
+/android/
+
+# Local build output
+/build/

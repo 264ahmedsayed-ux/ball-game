@@ -15,9 +15,12 @@ var info: Label            # holds the text (tests / accessibility); drawn throu
 var info_img: TextureRect  # the end-screen summary baked ONCE into a texture: 1 draw instead of ~1 per glyph
 var _bake_vp: SubViewport
 var buttons_box: VBoxContainer
+var legal: RichTextLabel   # scrolling text of the LICENCES page
 var kind: StringName = &""
 var best_text := ""                     # main.gd: "BEST  420 m", shown under the title of the main menu
 var over_title := "OUT OF SPARKS"       # main.gd sets "OUT OF LIVES" when the lives ran out
+var offer_ad := false                   # main.gd: game over shows WATCH AD (an ad is loaded)
+var offer_privacy := false              # main.gd: settings show AD PRIVACY (where ad consent is required by law)
 var return_kind: StringName = &"main"   # where SETTINGS -> BACK goes
 
 
@@ -78,6 +81,14 @@ func _ready() -> void:
 	info_img.visible = false
 	left.add_child(info_img)
 
+	legal = RichTextLabel.new()
+	legal.custom_minimum_size = Vector2(680, 430)
+	legal.add_theme_font_size_override("normal_font_size", 20)
+	legal.add_theme_color_override("default_color", Hud.CREAM)
+	legal.visible = false
+	legal.gui_input.connect(_drag_legal)
+	left.add_child(legal)
+
 	buttons_box = VBoxContainer.new()
 	buttons_box.custom_minimum_size = Vector2(340, 0)
 	buttons_box.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -127,7 +138,7 @@ func show_menu(menu_kind: StringName, lines: Array = []) -> void:
 	var buttons: Array = []   # [action, text]
 	match menu_kind:
 		&"main":
-			title.text = "PRISM DRIFT"
+			title.text = "GLASS RUSH"
 			subtitle.text = "Glide through the star-lantern. Break what blocks you. Spend every spark wisely."
 			if best_text != "":
 				subtitle.text += "\n" + best_text
@@ -139,16 +150,26 @@ func show_menu(menu_kind: StringName, lines: Array = []) -> void:
 			subtitle.text = "Tap a button to change it. Lower graphics run faster on slow devices."
 			buttons = [[&"set_sound", "SOUND: " + ("OFF" if GameSettings.muted else "ON")],
 				[&"set_gfx", "GRAPHICS: " + GameSettings.quality_name()],
-				[&"settings_back", "BACK"]]
+				[&"howto", "HOW TO PLAY"], [&"licences", "LICENCES"], [&"settings_back", "BACK"]]
+			if offer_privacy:
+				buttons.insert(4, [&"ad_privacy", "AD PRIVACY"])
+		&"licences":
+			title.text = "LICENCES"
+			buttons = [[&"settings", "BACK"]]
+			if legal.text == "":
+				legal.text = licence_text()
 		&"pause":
 			title.text = "PAUSED"
 			buttons = [[&"resume", "RESUME"], [&"restart", "RESTART"], [&"settings", "SETTINGS"], [&"menu", "MAIN MENU"]]
 		&"over":
 			title.text = over_title
 			buttons = [[&"restart", "TRY AGAIN"], [&"menu", "MAIN MENU"]]
+			if offer_ad:
+				buttons.push_front([&"watch_ad", "WATCH AD: GO ON"])
 		&"complete":
 			title.text = "CHAMBER CLEARED"
 			buttons = [[&"restart", "PLAY AGAIN"], [&"menu", "MAIN MENU"]]
+	legal.visible = menu_kind == &"licences"
 	info.text = "\n".join(lines)
 	info.visible = not lines.is_empty()
 	info_img.visible = false
@@ -212,6 +233,30 @@ func _bake_info() -> void:
 	info_img.custom_minimum_size = sz
 	info_img.visible = true
 	info.visible = false
+
+
+## Notices that must travel with the game: the engine's licence and those of the libraries inside it.
+static func licence_text() -> String:
+	var t := PackedStringArray()
+	t.append("GLASS RUSH\n")
+	t.append("Sound effects: Kenney (www.kenney.nl), CC0. Music: CC0 tracks from OpenGameArt.\n")
+	t.append("This game uses Godot Engine, available under the following licence:\n")
+	t.append(Engine.get_license_text())
+	t.append("\nLIBRARIES INSIDE THE ENGINE\n")
+	for c in Engine.get_copyright_info():
+		for part in c.parts:
+			t.append("%s\n    (c) %s\n    Licence: %s" % [c.name, "\n    (c) ".join(part.copyright), part.license])
+	t.append("\nLICENCE TEXTS\n")
+	var texts := Engine.get_license_info()
+	for k in texts:
+		t.append("---- %s ----\n%s\n" % [k, texts[k]])
+	return "\n".join(t)
+
+
+## Finger scrolling (the wheel and the scroll bar work by themselves).
+func _drag_legal(event: InputEvent) -> void:
+	if event is InputEventScreenDrag:
+		legal.get_v_scroll_bar().value -= event.relative.y
 
 
 func hide_menu() -> void:

@@ -15,6 +15,9 @@ const FRAG_HOT_SHADER: Shader = preload("res://shaders/frag_hot.gdshader")
 const FX_ADD_SHADER: Shader = preload("res://shaders/fx_add.gdshader")
 const EMBER_MINE_SHADER: Shader = preload("res://shaders/ember_mine.gdshader")
 const FX_MIX_SHADER: Shader = preload("res://shaders/fx_mix.gdshader")
+const KINETIC_SHADER: Shader = preload("res://shaders/kinetic.gdshader")
+const LOOP_TUBE_SHADER: Shader = preload("res://shaders/loop_tube.gdshader")
+const SHADOW_CASTER_SHADER: Shader = preload("res://shaders/shadow_caster.gdshader")
 
 # Warning strip tuning (checked by tests)
 const WARN_ALPHA := 0.42
@@ -29,6 +32,7 @@ const ENV_SHADERS := {
 	"ribbon": preload("res://shaders/env_ribbon.gdshader"),
 	"wave": preload("res://shaders/env_wave.gdshader"),
 	"deck": preload("res://shaders/env_deck.gdshader"),
+	"deck_light": preload("res://shaders/env_deck_light.gdshader"),
 	"veil": preload("res://shaders/env_veil.gdshader"),
 	"clouds": preload("res://shaders/env_clouds.gdshader"),
 	"sky": preload("res://shaders/env_sky.gdshader"),
@@ -54,6 +58,7 @@ var fx_mix_mat: ShaderMaterial        # alpha: mist / dust puffs
 # Obstacle visuals: mesh kind -> Mesh, visual key -> ShaderMaterial
 var meshes := {}
 var solid_mats := {}
+var shadow_caster_mat: ShaderMaterial   # shadow pass of see-through obstacles
 var glass_tints: Array[Color] = []   # frost pane tint variants (per-instance colour)
 
 # Rings
@@ -98,7 +103,7 @@ func _build_env_art() -> void:
 	for k in ["island", "spire", "arch", "hoop", "hang", "pylon", "tower"]:
 		env_mats[k] = _material(ENV_SHADERS["object"])
 	(env_mats["hang"] as ShaderMaterial).set_shader_parameter("hang_top", 5.0)
-	for k in ["orb", "ribbon", "wave", "deck", "veil", "clouds", "sky"]:
+	for k in ["orb", "ribbon", "wave", "deck", "deck_light", "veil", "clouds", "sky"]:
 		env_mats[k] = _material(ENV_SHADERS[k])
 
 
@@ -127,6 +132,12 @@ func _build_meshes() -> void:
 	meshes[&"sphere"] = sphere
 	meshes[&"pod"] = _build_pod_mesh()
 	meshes[&"mine"] = EnvMeshes.mine()
+	meshes[&"gem"] = KineticMeshes.gem()
+	meshes[&"well"] = KineticMeshes.well()
+	meshes[&"bell"] = KineticMeshes.bell()
+	meshes[&"crusher"] = KineticMeshes.crusher()
+	meshes[&"hive"] = KineticMeshes.hive()
+	meshes[&"loop_core"] = KineticMeshes.loop_core()
 	ring_mesh = _build_ring_mesh()
 
 
@@ -180,8 +191,34 @@ func _solid(p: Dictionary) -> ShaderMaterial:
 	return m
 
 
+func _kinetic(base: Color, accent: Color, glow: Color, energy: float, sheen: float, rim: float, rim_col: Color) -> ShaderMaterial:
+	var m := _material(KINETIC_SHADER)
+	m.set_shader_parameter("base_color", base)
+	m.set_shader_parameter("accent_color", accent)
+	m.set_shader_parameter("glow_color", glow)
+	m.set_shader_parameter("glow_energy", energy)
+	m.set_shader_parameter("sheen", sheen)
+	m.set_shader_parameter("rim", rim)
+	m.set_shader_parameter("rim_color", rim_col)
+	return m
+
+
+## Physics obstacles keep the colour language: amber = must break, crimson = danger, violet = optional reward.
+func _build_kinetic_solids() -> void:
+	solid_mats[&"mirror"] = _kinetic(Color(0.62, 0.72, 0.85), Color(0.95, 0.72, 0.3), Color(1.0, 0.62, 0.15), 1.7, 1.3, 0.6, Color(0.8, 0.95, 1.0))
+	solid_mats[&"hive"] = _kinetic(Color(0.4, 0.2, 0.05), Color(0.95, 0.6, 0.16), Color(1.0, 0.5, 0.08), 1.8, 0.45, 0.4, Color(1.0, 0.7, 0.3))
+	solid_mats[&"well"] = _kinetic(Color(0.01, 0.005, 0.03), Color(0.4, 0.22, 0.8), Color(0.75, 0.42, 1.0), 1.9, 0.12, 1.3, Color(0.7, 0.4, 1.0))
+	solid_mats[&"bell"] = _kinetic(Color(0.55, 0.3, 0.12), Color(0.95, 0.66, 0.25), Color(1.0, 0.14, 0.08), 1.8, 0.7, 0.4, Color(1.0, 0.6, 0.3))
+	solid_mats[&"bell"].set_shader_parameter("sky_color", Color(1.0, 0.72, 0.4))
+	solid_mats[&"crusher"] = _kinetic(Color(0.07, 0.07, 0.09), Color(0.3, 0.31, 0.35), Color(1.0, 0.2, 0.06), 2.2, 0.4, 0.3, Color(0.8, 0.75, 0.9))
+	solid_mats[&"crusher"].set_shader_parameter("sky_color", Color(0.45, 0.47, 0.55))
+	solid_mats[&"loop"] = _kinetic(Color(0.12, 0.16, 0.24), Color(0.6, 0.72, 0.85), Color(0.25, 0.78, 1.0), 2.1, 0.7, 0.5, Color(0.4, 0.8, 1.0))
+
+
 func _build_solids() -> void:
+	_build_kinetic_solids()
 	glass_tints = [Color(0.45, 0.85, 1.0), Color(0.5, 1.0, 0.8), Color(0.72, 0.62, 1.0)]
+	shadow_caster_mat = _material(SHADOW_CASTER_SHADER)
 	# frost: pale glass, tint per instance
 	solid_mats[&"frost"] = _material(FROST_SHADER)
 	solid_mats[&"gate"] = _solid({"base_color": Color(0.35, 0.9, 1.0), "base_alpha": 0.55,

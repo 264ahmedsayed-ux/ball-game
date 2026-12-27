@@ -34,7 +34,7 @@ const ZONES := [
 		"fog": Color(0.06, 0.15, 0.24), "ambient": Color(0.12, 0.22, 0.34), "light": Color(0.7, 0.95, 1.0),
 		"body": Color(0.04, 0.09, 0.15), "lit": Color(0.2, 0.46, 0.55), "accent": Color(0.3, 0.95, 0.85), "deck": Color(0.03, 0.06, 0.11),
 		"cloud": Color(0.05, 0.16, 0.26), "cloud_glow": Color(0.3, 0.85, 0.9), "veil": Color(0.3, 0.95, 0.85),
-		"w": {"island": 3.4, "spire": 0.1, "arch": 1.2, "hang": 0.6, "orb": 1.4, "ribbon": 3.2, "hoop": 0.3, "wave": 8.0, "tower": 0.0, "shaft": 0.0},
+		"w": {"island": 3.4, "spire": 0.1, "arch": 1.2, "hang": 0.6, "orb": 1.4, "ribbon": 3.2, "hoop": 0.3, "wave": 11.0, "tower": 0.0, "shaft": 0.0},
 	},
 	{ # 2 - Spindle Vault: deep indigo-blue with hot magenta spindles (tall spires, many gates)
 		"name": "Spindle Vault",
@@ -58,7 +58,7 @@ const ZONES := [
 ## the hue of the whole palette (see LevelModel). Off = the original single 500 m campaign level.
 static var endless := false
 
-const CAPS := {"island": 28, "spire": 28, "arch": 16, "hoop": 8, "hang": 48, "orb": 640, "ribbon": 44, "wave": 56, "tower": 14}
+const CAPS := {"island": 28, "spire": 28, "arch": 16, "hoop": 8, "hang": 48, "orb": 640, "ribbon": 44, "wave": 80, "tower": 14}
 ## Items are never placed within this distance of the lane box (|x| <= 7, |y| <= 3).
 const LANE_MARGIN := 2.0
 
@@ -181,6 +181,7 @@ func apply_palette(p: Dictionary) -> void:
 	var deck: ShaderMaterial = m["deck"]
 	deck.set_shader_parameter("accent", p.accent)
 	deck.set_shader_parameter("deck_color", p.deck)
+	(m["deck_light"] as ShaderMaterial).set_shader_parameter("film_color", p.lit)
 	(m["veil"] as ShaderMaterial).set_shader_parameter("accent", p.veil)
 	var cl: ShaderMaterial = m["clouds"]
 	cl.set_shader_parameter("cloud_color", p.cloud)

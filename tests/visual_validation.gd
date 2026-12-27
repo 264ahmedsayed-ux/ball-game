@@ -65,6 +65,7 @@ func _initialize() -> void:
 	DisplayServer.window_set_size(Vector2i(1280, 720))
 	main = load("res://main.tscn").instantiate()
 	main.fixed_seed = 31337
+	main.endless = false   # this script plays one whole 500 m level and checks its end screen
 	root.add_child(main)
 
 

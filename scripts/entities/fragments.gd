@@ -104,7 +104,7 @@ func _style_key(o: Obstacle) -> String:
 	return String(o.def.frag_style)
 
 
-## Each material has its own break voice (synthesized, see tools/make_sounds_phase2.py).
+## Each material has its own break voice (see sounds/PROVENANCE.md).
 func _break_sound(style: StringName) -> void:
 	var stream: AudioStream = sfx.snd_break.get(String(style), null)
 	if stream == null:

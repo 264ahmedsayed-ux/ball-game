@@ -23,7 +23,7 @@ func setup(a: GameAssets, r: RandomNumberGenerator) -> void:
 	_seed = 0x5EED
 	pylons = InstanceBatch.new()
 	add_child(pylons)
-	pylons.setup(assets.env_meshes["pylon"], assets.env_mats["pylon"], CAP, false, true, false)
+	pylons.setup(assets.env_meshes["pylon"], assets.env_mats["pylon"], CAP, false, true, true)
 
 
 ## Pure placement function (tests sample it): a pylon on one side of the deck, outside the lane box.

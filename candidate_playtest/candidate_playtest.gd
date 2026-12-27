@@ -186,6 +186,7 @@ func _start_run() -> void:
 	main = packed.instantiate()
 	main.fixed_seed = seed_value        # reproducible scenery / cosmetic randomness; the level itself is fixed by the plan
 	main.process_mode = Node.PROCESS_MODE_PAUSABLE   # as in the real game: this wrapper is ALWAYS, the game must still pause
+	main.endless = false                 # both playtest modes are the single 500 m level: no endless room streaming
 	add_child(main)                      # main._ready runs here (Phase 3 builds its world and first rows)
 	integrity = {"mode": mode, "seed": seed_value, "production_generator": int(main.generator_version),
 		"phase3_expected": int(GeneratorSelect.PHASE3)}

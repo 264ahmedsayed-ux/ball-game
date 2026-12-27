@@ -16,6 +16,7 @@ var rings: RingField
 var spawner: ObstacleSpawner
 var env_art: EnvironmentArt
 var deck: MeshInstance3D
+var deck_light: MeshInstance3D   # lit film that makes shadows readable on the dark deck
 var veils: MeshInstance3D
 
 var next_obstacle_z := -30.0
@@ -83,6 +84,13 @@ func _setup_walls() -> void:
 	deck.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	(assets.env_mats["deck"] as ShaderMaterial).set_shader_parameter("half_width", W * 0.5)
 	walls.add_child(deck)
+	deck_light = MeshInstance3D.new()
+	deck_light.mesh = pm
+	deck_light.material_override = assets.env_mats["deck_light"]
+	deck_light.position = Vector3(0, -H / 2.0 + 0.01, 0)
+	deck_light.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	deck_light.visible = false
+	walls.add_child(deck_light)
 	veils = MeshInstance3D.new()
 	veils.mesh = _build_veil_mesh(L, W, H)
 	veils.material_override = assets.env_mats["veil"]
@@ -107,6 +115,11 @@ static func _build_veil_mesh(L: float, W: float, H: float) -> ArrayMesh:
 			st.set_uv(uv)
 			st.add_vertex(q[i])
 	return st.commit()
+
+
+## Shows the deck film only while the key light casts shadows.
+func set_shadows(on: bool) -> void:
+	deck_light.visible = on
 
 
 func _exit_tree() -> void:

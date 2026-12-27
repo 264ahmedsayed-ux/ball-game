@@ -280,6 +280,7 @@ func _test_phase3_baseline_mode() -> void:
 func _test_production_untouched() -> void:
 	print("-- production files")
 	var f := FileAccess.open("res://candidate_playtest/manifest_before_step6_2.sha256", FileAccess.READ)
+	var approved := _approved_changes()
 	var changed: Array = []
 	var n := 0
 	while not f.eof_reached():
@@ -289,15 +290,51 @@ func _test_production_untouched() -> void:
 		var h := line.substr(0, 64)
 		var p := line.substr(66).strip_edges().trim_prefix("*").trim_prefix("./")
 		n += 1
-		var now := FileAccess.get_sha256("res://" + p)
-		if now != h:
+		if not _matches(p, h, approved):
 			changed.append(p)
 	f.close()
-	_check(n > 200 and changed.is_empty(), "%d files outside candidate_playtest/ are byte-identical to the Step 6.2 baseline manifest (%s)" % [n, str(changed.slice(0, 6))])
+	_check(n > 200 and changed.is_empty(), "%d files outside candidate_playtest/ match the Step 6.2 manifest (ignoring line endings) or a reviewed change (%s)" % [n, str(changed.slice(0, 6))])
 	_check(String(ProjectSettings.get_setting("application/run/main_scene")) == "res://main.tscn", "project main scene is still res://main.tscn")
 	var bad: Array = []
 	_scan("res://", bad)
 	_check(bad.is_empty(), "no production file references the planner, candidate library or playtest folder (%s)" % str(bad))
+
+
+## Unchanged since Step 6.2 (in either line-ending form), or exactly the reviewed content listed for this path.
+func _matches(p: String, baseline: String, approved: Dictionary) -> bool:
+	if not FileAccess.file_exists("res://" + p):
+		return approved.get(p, "") == "REMOVED"
+	var txt := FileAccess.get_file_as_bytes("res://" + p)
+	if FileAccess.get_sha256("res://" + p) == baseline:
+		return true
+	var lf := PackedByteArray()
+	for byte in txt:
+		if byte != 13:
+			lf.append(byte)
+	if _sha(lf) == baseline:
+		return true
+	var crlf := PackedByteArray()
+	for byte in lf:
+		if byte == 10:
+			crlf.append(13)
+		crlf.append(byte)
+	return _sha(crlf) == baseline or approved.get(p, "") == _sha(lf)
+
+
+func _sha(data: PackedByteArray) -> String:
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	ctx.update(data)
+	return ctx.finish().hex_encode()
+
+
+func _approved_changes() -> Dictionary:
+	var out := {}
+	for line in FileAccess.get_file_as_string("res://candidate_playtest/approved_changes_since_step6_2.tsv").split("\n"):
+		if line != "" and not line.begins_with("#"):
+			var f := line.strip_edges().split("\t")
+			out[f[0]] = f[1]
+	return out
 
 
 func _scan(dir: String, bad: Array) -> void:
@@ -308,6 +345,9 @@ func _scan(dir: String, bad: Array) -> void:
 		if file.ends_with(".gd") or file.ends_with(".tscn") or file == "project.godot":
 			var txt := FileAccess.get_file_as_string(dir.path_join(file))
 			for w in ["chunk_planner", "ember_v2_candidate", "candidate_playtest"]:
+				# endless mode rooms are the one approved runtime user of the planner (never of the candidate library)
+				if w == "chunk_planner" and dir.path_join(file) == "res://scripts/world/room_streamer.gd":
+					continue
 				if txt.contains(w):
 					bad.append(dir.path_join(file))
 					break

@@ -151,7 +151,7 @@ func _run() -> void:
 	var first_spawn: String = str(w.integrity.spawn_hash)
 	var first_layout: String = str(w.integrity.layout_hash)
 	_check(w.integrity.ok and not w.refused and w.main != null, "candidate run builds, integrity ok (planned %d, spawned %d, dropped %d)" % [w.integrity.planned, w.integrity.spawned, w.integrity.dropped])
-	_check(w.main.state == 1 and w.main.balls_left == 30, "run starts immediately with 30 sparks, state PLAYING")
+	_check(w.main.state == 1 and w.main.balls_left == Config.START_BALLS, "run starts immediately with the configured sparks, state PLAYING")
 	_check(int(w.main.world.generator_version) == 0, "Phase 3 row spawning is off")
 	var t_end := Time.get_ticks_msec() + 9000
 	while Time.get_ticks_msec() < t_end and w.main.state == 1:
@@ -181,7 +181,7 @@ func _run() -> void:
 	var w2: Node = current_scene
 	_check(w2.get_instance_id() != id1 and w2.main != null and CP.seed_value == 21, "Restart reloaded the candidate scene with the same seed")
 	_check(str(w2.integrity.spawn_hash) == first_spawn and str(w2.integrity.layout_hash) == first_layout, "restart gives the identical spawned obstacle list and layout hash")
-	_check(w2.main.state == 1 and w2.main.balls_left == 30 and absf(w2.main.cam.position.z) < 5.0, "restart: PLAYING again, 30 sparks, back at the start")
+	_check(w2.main.state == 1 and w2.main.balls_left == Config.START_BALLS and absf(w2.main.cam.position.z) < 5.0, "restart: PLAYING again, configured sparks, back at the start")
 	_check(w2._attempt == attempt1 + 1, "attempt counter advanced (%d)" % w2._attempt)
 	var abandoned: int = _logs_with_outcome("abandoned")
 	_check(abandoned >= 1, "the first attempt was logged as abandoned (%d)" % abandoned)

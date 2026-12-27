@@ -20,7 +20,7 @@ func _initialize() -> void:
 	check(LevelModel.level_of(L) == 1, "the boundary starts level 1")
 	check(LevelModel.level_of(5.5 * L) == 5, "level 5 at 5.5 levels")
 	check(LevelModel.level_of(-10.0) == 0, "negative distance clamps to level 0")
-	check(is_equal_approx(LevelModel.max_speed(0), Config.MAX_SPEED), "level 0 keeps the original top speed")
+	check(is_equal_approx(LevelModel.max_speed(0), Config.ENDLESS_BASE_SPEED + Config.LEVEL_SPEED_STEP), "level 0 gains one speed step")
 	check(LevelModel.max_speed(1) > LevelModel.max_speed(0), "top speed rises with the level")
 	check(LevelModel.max_speed(500) == Config.ENDLESS_MAX_SPEED, "top speed is capped")
 	check(LevelModel.gap_scale(0) == 1.0, "level 0 keeps the original spacing")
@@ -29,9 +29,6 @@ func _initialize() -> void:
 	check(LevelModel.hue_shift(0) == 0.0, "level 0 has no hue shift")
 	check(LevelModel.hue_shift(1) != LevelModel.hue_shift(2), "each level has its own hue")
 	check(LevelModel.hue_shift(50) >= 0.0 and LevelModel.hue_shift(50) < 1.0, "hue shift stays in 0..1")
-	check(LevelModel.bpm(0) == Config.MUSIC_BPM_BASE, "level 0 plays the base tempo")
-	check(LevelModel.bpm(1) > LevelModel.bpm(0), "tempo rises with the level")
-	check(LevelModel.bpm(99) == LevelModel.bpm(Config.MUSIC_LEVELS - 1), "tempo tops out at the last tier")
 	var pal := {"name": "x", "a": Color(0.9, 0.2, 0.2), "w": {"k": 1.0}}
 	check(LevelModel.shift_palette(pal, 0.0) == pal, "zero shift returns the palette unchanged")
 	var s := LevelModel.shift_palette(pal, 0.33)

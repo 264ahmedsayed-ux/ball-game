@@ -20,6 +20,7 @@ func _initialize() -> void:
 	main = load("res://main.tscn").instantiate()
 	main.autostart = true
 	main.fixed_seed = 7
+	main.endless = a.has("--endless")   # default: the 500 m level these identity rules were written for
 	root.add_child(main)
 	_run.call_deferred()
 
@@ -103,6 +104,9 @@ func _run() -> void:
 			main.cam.rotation = Vector3.ZERO
 			for k in 3:
 				main.world.update(z, 0.1, 0.0)
+			if main.endless:   # rooms stream obstacles back in as the camera moves; only the environment is measured
+				for o in main.field.obstacles.duplicate():
+					main.field.remove(o)
 			for i in 6:
 				await process_frame
 			await RenderingServer.frame_post_draw

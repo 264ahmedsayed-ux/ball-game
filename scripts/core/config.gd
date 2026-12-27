@@ -53,9 +53,10 @@ const WORLD_CULL_AABB := AABB(Vector3(-60, -60, -1000000), Vector3(120, 120, 100
 const STREAK_TIERS := [10, 25, 50]
 const VOLLEY_SPREAD_PX := 34.0    # horizontal spacing between the balls of one tap (screen pixels)
 
-# Lives (endless mode): running out of sparks costs a life; with lives left you get a fresh set of sparks and a
+# Lives (endless mode; switched off, see main.lives_on): running out of sparks costs a life; with lives left you get a fresh set of sparks and a
 # short shield and keep flying. Out of lives = game over (CONTINUE from the last checkpoint still works).
 const LIVES_START := 3
+const MAX_AD_CONTINUES := 2       # times per run a reward ad lets you go on; after that you start again
 const LIFE_GRACE_SHIELD := 4.0    # seconds of shield after losing a life
 
 # Timed power-ups found in the level (shoot the crystal): RUSH = unlimited sparks, SLOW TIME = the whole game runs at
@@ -70,13 +71,10 @@ const CHECKPOINT_STEP := 125.0
 
 # Endless mode: a level is LEVEL_LENGTH metres (one pass through the four chambers).
 const LEVEL_UP_SPARKS := 5        # ammo bonus when a new level starts
-const ENDLESS_BASE_SPEED := 7.0   # starting speed in endless mode (the campaign keeps BASE_SPEED)
-const ENDLESS_SPEED_RAMP := 0.01  # extra m/s gained per metre flown (campaign: 0.02)
-const LEVEL_SPEED_STEP := 1.0     # extra top speed (m/s) per level
-const ENDLESS_MAX_SPEED := 24.0   # hard cap on top speed (the room planner validated reaction windows up to ~20 m/s)
+const ENDLESS_BASE_SPEED := 6.0   # starting speed in endless mode (the campaign keeps BASE_SPEED)
+const LEVEL_SPEED_STEP := 2.0     # m/s gained over each level, evenly along its length (level 1: 6 -> 8, level 2: 8 -> 10, ...)
+const ENDLESS_SPEED_RAMP := LEVEL_SPEED_STEP / LEVEL_LENGTH   # the same per metre flown (campaign: 0.02)
+const ENDLESS_MAX_SPEED := 16.0   # hard cap, reached at the end of level 5
 const LEVEL_HUE_STEP := 0.19      # palette hue rotation per level (0..1 = full colour wheel)
 const LEVEL_GAP_STEP := 0.06      # rows get this much closer per level
 const LEVEL_GAP_MIN := 0.6        # ...but never below this fraction of the normal spacing
-const MUSIC_BPM_BASE := 120       # tempo of level 0
-const MUSIC_BPM_STEP := 12        # tempo added per level
-const MUSIC_LEVELS := 8           # tempo tiers rendered by tools/make_music.py (last one repeats)

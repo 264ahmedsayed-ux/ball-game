@@ -31,6 +31,7 @@ func _run() -> void:
 	var main: Node = load("res://main.tscn").instantiate()
 	main.autostart = true
 	main.fixed_seed = 4
+	main.lives_on = true   # switched off in the shipped game
 	main.obstacles_harmless = true
 	root.add_child(main)
 	main.set_process(false)
@@ -54,7 +55,6 @@ func _run() -> void:
 	var off: Node = load("res://main.tscn").instantiate()
 	off.autostart = true
 	off.fixed_seed = 4
-	off.lives_on = false
 	root.add_child(off)
 	off.set_process(false)
 	await process_frame
@@ -62,7 +62,7 @@ func _run() -> void:
 		off._process(0.05)
 	off.balls_left = 0
 	off._process(0.05)
-	_check(off.state == off.State.OVER, "lives_on = false: the first time you run dry ends the run")
+	_check(off.state == off.State.OVER, "lives are off by default: the first time you run dry ends the run")
 	off.queue_free()
 	await process_frame
 	print("LIVES %s: %d checks passed, %d failed" % ["PASS" if failed == 0 else "FAIL", passed, failed])
